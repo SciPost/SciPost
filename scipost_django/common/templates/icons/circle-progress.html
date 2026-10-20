@@ -1,6 +1,6 @@
 {% load common_extras %}
 
-{% with rad_mult=40|multiply:2|multiply:3.14159|multiply:0.01 %}
+{% with rad_mult=40|multiply:2|multiply:3.14159 %}
   <svg role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width={{ width|default:100 }} height={{ height|default:100 }}>
     <circle 
       cx=50
@@ -18,7 +18,7 @@
       stroke={{ color|default:"black" }}
       stroke-width=10
       fill="none"
-      stroke-dasharray="{{ rad_mult|multiply:value }} {{ rad_mult }}"
+      stroke-dasharray="{{ rad_mult|multiply:value|multiply:0.01 }} {{ rad_mult }}"
       transform="rotate(-90 50 50)"
     />
     <text
