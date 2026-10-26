@@ -1923,11 +1923,11 @@ wheels = [
 
 [[package]]
 name = "pytz"
-version = "2025.1"
+version = "2026.5"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/5f/57/df1c9157c8d5a05117e455d66fd7cf6dbc46974f832b1058ed4856785d8a/pytz-2025.1.tar.gz", hash = "sha256:c2db42be2a2518b28e65f9207c4d05e6ff547d1efa4086469ef855e4ab70178e", size = 319617, upload-time = "2025-01-31T01:54:48.615Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/14/21/d83d6ef28c4c912c4bb4d1dcf591f7b8c6bde87b9c66f9f454677314e16d/pytz-2026.5.tar.gz", hash = "sha256:fa23724b9c486543b9ff54a327ee7569ac83ade54bb9afd0fc18676620401c86", size = 318572, upload-time = "2026-10-04T02:37:58.719Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/eb/38/ac33370d784287baa1c3d538978b5e2ea064d4c1b93ffbd12826c190dd10/pytz-2025.1-py2.py3-none-any.whl", hash = "sha256:89dd22dca55b46eac6eda23b2d72721bf1bdfef212645d81513ef5d03038de57", size = 507930, upload-time = "2025-01-31T01:54:45.634Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/ef/c66110d46fb800dda0bf33164182dfadabe26a90e4476844d502a23dca8e/pytz-2026.5-py2.py3-none-any.whl", hash = "sha256:e658af3757f9e26a9d25dd2aff38335acd92bc9104f890a894b2c1ba28311b03", size = 506342, upload-time = "2026-10-04T02:37:56.814Z" },
 ]
 
 [[package]]
@@ -2171,9 +2171,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pymemcache" },
     { name = "pyotp" },
-    { name = "python-dateutil" },
     { name = "python-gitlab" },
-    { name = "pytz" },
     { name = "sentry-sdk" },
     { name = "urllib3" },
     { name = "xmlschema" },
@@ -2244,9 +2242,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = "~=3.2" },
     { name = "pymemcache", specifier = "==4.0.0" },
     { name = "pyotp", specifier = "==2.9.0" },
-    { name = "python-dateutil", specifier = "==2.9.0.post0" },
     { name = "python-gitlab", specifier = "==5.6.0" },
-    { name = "pytz", specifier = "==2025.1" },
     { name = "sentry-sdk", specifier = "==2.22.0" },
     { name = "urllib3", specifier = ">=2.7.0,<3.0.0" },
     { name = "xmlschema", specifier = "==4.3.2" },

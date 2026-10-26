@@ -9,7 +9,6 @@ from django.db.models import query
 import feedparser
 import requests
 import datetime
-import dateutil.parser
 import logging
 
 from common.utils import remove_extra_spacing
@@ -173,7 +172,7 @@ class ArxivCaller:
         author_list = ", ".join(author_list)
         arxiv_link = data["id"].replace("http:", "https:")
         abstract = remove_extra_spacing(data["summary"])
-        pub_date = dateutil.parser.parse(data["published"]).date()
+        pub_date = datetime.fromisoformat(data["published"]).date()
 
         self.data = {
             "title": title,
@@ -251,7 +250,7 @@ class ChemRxivCaller:
                 [a["firstName"] + " " + a["lastName"] for a in data.get("authors", [])]
             ),
             "abstract": data.get("abstract", ""),
-            "pub_date": dateutil.parser.parse(pub_date)
+            "pub_date": datetime.fromisoformat(pub_date).date()
             if (pub_date := data.get("publishedDate"))
             else None,
             "identifier_w_vn_nr": data.get("doi", ""),

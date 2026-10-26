@@ -2,7 +2,7 @@ __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
 import random
-from datetime import datetime, date, timedelta
+from datetime import UTC, datetime, date, timedelta
 from typing import TypeVar
 from django.db.models import QuerySet
 from django.db.models.base import ModelBase
@@ -11,7 +11,6 @@ from django.utils.timezone import make_aware
 import factory
 from faker import Faker
 from faker.providers import BaseProvider
-import pytz
 
 
 K = TypeVar("K")
@@ -128,9 +127,7 @@ class LazyAwareDateOffset(factory.SelfAttribute):
         else:
             datetime_with_offset = start_date + time_delta
             if datetime_with_offset.tzinfo is None:
-                datetime_with_offset = make_aware(
-                    datetime_with_offset, timezone=pytz.utc
-                )
+                datetime_with_offset = make_aware(datetime_with_offset, timezone=UTC)
 
         return datetime_with_offset
 
@@ -151,7 +148,7 @@ class TZAwareDateAccessor:
                 faker_date = func(*args, **kwargs)
                 faker_datetime = datetime.combine(faker_date, datetime.min.time())
 
-                return make_aware(faker_datetime, timezone=pytz.utc)
+                return make_aware(faker_datetime, timezone=UTC)
 
             return wrapper
 
