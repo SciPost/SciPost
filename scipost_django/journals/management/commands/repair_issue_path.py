@@ -40,7 +40,8 @@ class Command(BaseCommand):
             )
             # repair the issue path
             old_issue_path = issue.path
-            issue_path = "SCIPOST_JOURNALS/{name}/{volnr}/{issuenr}".format(
+            issue_path = "{journals_dir}/{name}/{volnr}/{issuenr}".format(
+                journals_dir=settings.JOURNALS_DIR,
                 name=issue.in_volume.in_journal.name,
                 volnr=issue.in_volume.number,
                 issuenr=issue.number,

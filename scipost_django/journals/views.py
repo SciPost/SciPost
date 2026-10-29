@@ -1564,10 +1564,13 @@ def metadata_xml_deposit(request, doi_label, option="test"):
         )
 
     if publication.in_journal:
-        path += "SCIPOST_JOURNALS/{journal_doi_label}/{paper_nr}/{doi_label}_Crossref".format(
-            journal_doi_label=publication.in_journal.doi_label,
-            paper_nr=publication.get_paper_nr(),
-            doi_label=publication.doi_label.replace(".", "_"),
+        path += (
+            "{journals_dir}/{journal_doi_label}/{paper_nr}/{doi_label}_Crossref".format(
+                journals_dir=settings.JOURNALS_DIR,
+                journal_doi_label=publication.in_journal.doi_label,
+                paper_nr=publication.get_paper_nr(),
+                doi_label=publication.doi_label.replace(".", "_"),
+            )
         )
 
     os.makedirs(settings.MEDIA_ROOT / path, exist_ok=True)
@@ -1715,12 +1718,11 @@ def metadata_DOAJ_deposit(request, doi_label: str) -> HttpResponse:
             doi_label=publication.doi_label.replace(".", "_"),
         )
     elif publication.in_journal:
-        path += (
-            "SCIPOST_JOURNALS/{journal_doi_label}/{paper_nr}/{doi_label}_DOAJ".format(
-                journal_doi_label=publication.in_journal.doi_label,
-                paper_nr=publication.get_paper_nr(),
-                doi_label=publication.doi_label.replace(".", "_"),
-            )
+        path += "{journals_dir}/{journal_doi_label}/{paper_nr}/{doi_label}_DOAJ".format(
+            journals_dir=settings.JOURNALS_DIR,
+            journal_doi_label=publication.in_journal.doi_label,
+            paper_nr=publication.get_paper_nr(),
+            doi_label=publication.doi_label.replace(".", "_"),
         )
 
     os.makedirs(settings.MEDIA_ROOT / path, exist_ok=True)
