@@ -43,7 +43,7 @@ def get_latest_commit_hash():
         return None
 
 
-COMMIT_HASH = get_latest_commit_hash()
+SCIPOST_COMMIT_HASH = get_latest_commit_hash()
 
 
 def get_secret(setting, secrets=secrets):
@@ -336,7 +336,7 @@ TEMPLATES = [
                 "django.contrib.messages.context_processors.messages",
                 "scipost.context_processors.roles_processor",
                 "scipost.context_processors.domain_processor",
-                "scipost.context_processors.commit_hash_processor",
+                "scipost.context_processors.scipost_commit_hash_processor",
                 "scipost.context_processors.reasonable_url_keyword_processor",
                 "journals.context_processors.journals_processor",
                 "ontology.context_processors.ontology_processor",
@@ -613,7 +613,7 @@ CORS_ALLOWED_ORIGINS = [
 ]
 
 # Generic API settings
-SCIPOST_VERSION = f"#{COMMIT_HASH[:8]}" if COMMIT_HASH else "1.0"
+SCIPOST_VERSION = f"#{SCIPOST_COMMIT_HASH[:8]}" if SCIPOST_COMMIT_HASH else "1.0"
 SCIPOST_MAILTO_ADDRESS = "techsupport@scipost.org"
 SCIPOST_USER_AGENT = (
     f"SciPost/{SCIPOST_VERSION} (https://scipost.org; mailto:{SCIPOST_MAILTO_ADDRESS})"
