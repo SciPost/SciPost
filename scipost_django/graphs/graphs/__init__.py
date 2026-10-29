@@ -34,7 +34,7 @@ import geopandas as gpd
 from django.conf import settings
 
 BASE_WORLD = gpd.read_file(
-    settings.STATIC_ROOT + "graphs/ne_110m_admin_0_countries.zip"
+    settings.STATIC_ROOT / "graphs" / "ne_110m_admin_0_countries.zip"
 )
 
 columns_to_keep = ["NAME", "CONTINENT", "TYPE", "LEVEL", "ISO_A2_EH", "geometry"]

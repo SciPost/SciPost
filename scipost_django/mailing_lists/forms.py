@@ -146,7 +146,7 @@ class NewsletterUploadMediaForm(forms.Form):
 
     def save(self):
         media_file = self.cleaned_data.get("media_file")
-        media_folder = settings.MEDIA_ROOT + self.newsletter.get_media_folder()
+        media_folder = settings.MEDIA_ROOT / self.newsletter.get_media_folder()
 
         with open(f"{media_folder}/{media_file.name}", "wb+") as destination:
             for chunk in media_file.chunks():

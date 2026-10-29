@@ -321,7 +321,7 @@ class CreateMetadataXMLForm(forms.ModelForm):
     def initialize_schema(cls):
         if cls.schema is None:
             cls.schema = xmlschema.XMLSchema11(
-                settings.STATIC_ROOT + settings.CROSSREF_SCHEMA_FILE
+                settings.STATIC_ROOT / settings.CROSSREF_SCHEMA_FILE
             )
 
     def __init__(self, *args, **kwargs):
@@ -1164,7 +1164,7 @@ class PublicationPublishForm(RequestFormMixin, forms.ModelForm):
             new_dir += "/{doi}.pdf".format(
                 doi=self.instance.doi_label.replace(".", "_")
             )
-            os.rename(initial_path, settings.MEDIA_ROOT + new_dir)
+            os.rename(initial_path, settings.MEDIA_ROOT / new_dir)
             self.instance.pdf_file.name = new_dir
 
         self.instance.status = PUBLICATION_PUBLISHED

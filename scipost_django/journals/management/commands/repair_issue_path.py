@@ -54,11 +54,11 @@ class Command(BaseCommand):
                     paper_nr=pub.get_paper_nr()
                 )
                 new_dir = issue_path + "/{paper_nr}".format(paper_nr=pub.get_paper_nr())
-                os.makedirs(settings.MEDIA_ROOT + new_dir, exist_ok=True)
+                os.makedirs(settings.MEDIA_ROOT / new_dir, exist_ok=True)
                 new_pub_path = new_dir + "/{doi}.pdf".format(
                     doi=pub.doi_label.replace(".", "_")
                 )
-                os.rename(pub.pdf_file.path, settings.MEDIA_ROOT + new_pub_path)
+                os.rename(pub.pdf_file.path, settings.MEDIA_ROOT / new_pub_path)
                 pub.pdf_file.name = new_pub_path
                 pub.save()
                 print("\t%s" % pub.pdf_file.path)
@@ -69,7 +69,7 @@ class Command(BaseCommand):
                     )
                     os.rename(
                         deposit.metadata_xml_file.path,
-                        settings.MEDIA_ROOT + new_dep_path,
+                        settings.MEDIA_ROOT / new_dep_path,
                     )
                     deposit.metadata_xml_file.name = new_dep_path
                     deposit.save()
@@ -82,8 +82,8 @@ class Command(BaseCommand):
                     paper_nr=pub.get_paper_nr(), doi=pub.doi_label.replace(".", "_")
                 )
                 os.rename(
-                    settings.MEDIA_ROOT + old_dep_path,
-                    settings.MEDIA_ROOT + new_dep_path,
+                    settings.MEDIA_ROOT / old_dep_path,
+                    settings.MEDIA_ROOT / new_dep_path,
                 )
 
                 for deposit in pub.doajdeposit_set.all():
@@ -92,7 +92,7 @@ class Command(BaseCommand):
                     )
                     os.rename(
                         deposit.metadata_DOAJ_file.path,
-                        settings.MEDIA_ROOT + new_dep_path,
+                        settings.MEDIA_ROOT / new_dep_path,
                     )
                     deposit.metadata_DOAJ_file.name = new_dep_path
                     deposit.save()
@@ -104,23 +104,23 @@ class Command(BaseCommand):
                     paper_nr=pub.get_paper_nr(), doi=pub.doi_label.replace(".", "_")
                 )
                 os.rename(
-                    settings.MEDIA_ROOT + old_dep_path,
-                    settings.MEDIA_ROOT + new_dep_path,
+                    settings.MEDIA_ROOT / old_dep_path,
+                    settings.MEDIA_ROOT / new_dep_path,
                 )
 
                 # Remove unneeded directories
                 os.rmdir(
                     settings.MEDIA_ROOT
-                    + old_dir
-                    + "/{doi}_Crossref".format(
+                    / old_dir
+                    / "/{doi}_Crossref".format(
                         paper_nr=pub.get_paper_nr(), doi=pub.doi_label.replace(".", "_")
                     )
                 )
                 os.rmdir(
                     settings.MEDIA_ROOT
-                    + old_dir
-                    + "/{doi}_DOAJ".format(
+                    / old_dir
+                    / "/{doi}_DOAJ".format(
                         paper_nr=pub.get_paper_nr(), doi=pub.doi_label.replace(".", "_")
                     )
                 )
-                os.rmdir(settings.MEDIA_ROOT + old_dir)
+                os.rmdir(settings.MEDIA_ROOT / old_dir)

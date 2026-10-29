@@ -336,16 +336,16 @@ class Newsletter(models.Model):
         """
         Returns the media files that are associated with this newsletter.
         """
-        media_folder = settings.MEDIA_ROOT + self.get_media_folder()
+        media_folder = settings.MEDIA_ROOT / self.get_media_folder()
         if not os.path.exists(media_folder):
             os.makedirs(media_folder)
 
         media_file_paths = [
             f"{self.get_media_folder()}/{media}"
-            for media in os.listdir(settings.MEDIA_ROOT + self.get_media_folder())
+            for media in os.listdir(settings.MEDIA_ROOT / self.get_media_folder())
         ]
 
-        media_site_path = settings.MEDIA_URL + self.get_media_folder() + "/"
+        media_site_path = settings.MEDIA_URL / self.get_media_folder() / "/"
         media = [
             {
                 "name": os.path.basename(media_file),

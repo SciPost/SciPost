@@ -16,10 +16,8 @@ from pathlib import Path
 import tarfile
 import ftplib
 
-MEDIA_ROOT = Path(settings.MEDIA_ROOT)
-PUBFILES_DIR = MEDIA_ROOT / Path(settings.JOURNALS_DIR)
-ARCHIVE_DIR = PUBFILES_DIR / Path("ARCHIVE")
-
+PUBFILES_DIR = settings.MEDIA_ROOT / settings.JOURNALS_DIR
+ARCHIVE_DIR = PUBFILES_DIR / "ARCHIVE"
 
 class Command(BaseCommand):
     help = "Copy publications and metadata to an appropriate .tar archive and push via FTP to CLOCKSS."
