@@ -1,6 +1,6 @@
 """Default Django settings for SciPost project."""
 
-import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -39,15 +39,10 @@ APIMAIL_MEDIA_ROOT_SECURE = SECURE_ROOT / "apimail"
 APIMAIL_MEDIA_URL_SECURE = "/apimail/files/secure/"
 
 
-# === JSON-based secrets ===
-with open(DJANGO_ROOT / "secrets.json") as f:
-    SECRETS: dict[str, Any] = json.load(f)
-
-
 def get_secret(setting: str, default: Any = None) -> Any:
     """Get the secret variable or return explicit exception."""
     try:
-        return SECRETS[setting]
+        return os.environ[setting]
     except KeyError:
         if default is not None:
             return default
