@@ -588,10 +588,6 @@ CELERY_IMPORTS = (
 CELERY_RESULT_EXTENDED = True
 
 
-# Automation.
-ED_ASSIGMENT_DT_DELTA = timedelta(hours=6)
-
-
 # Mailgun credentials
 MAILGUN_API_KEY = ""
 MAILGUN_STORED_MESSAGES_RETENTION_DAYS = 3

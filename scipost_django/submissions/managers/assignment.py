@@ -2,7 +2,8 @@ __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
 
-from django.conf import settings
+from datetime import timedelta
+
 from django.db.models import QuerySet, Exists, OuterRef
 from django.utils import timezone
 
@@ -29,6 +30,7 @@ class EditorialAssignmentQuerySet(QuerySet):
 
     def next_invitation_to_be_sent(self, submission_id):
         """Return EditorialAssignment that needs to be sent next."""
+        ED_ASSIGNMENT_DT_DELTA = timedelta(hours=6)
         try:
             latest_date_invited = (
                 self.invited()
@@ -38,8 +40,7 @@ class EditorialAssignmentQuerySet(QuerySet):
             )
             if latest_date_invited:
                 return_next = (
-                    latest_date_invited
-                    < timezone.now() - settings.ED_ASSIGMENT_DT_DELTA
+                    latest_date_invited < timezone.now() - ED_ASSIGNMENT_DT_DELTA
                 )
             else:
                 return_next = True
