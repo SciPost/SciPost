@@ -4,8 +4,8 @@ __license__ = "AGPL v3"
 
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.contenttypes.models import ContentType
-from django.http import HttpResponse
-from django.shortcuts import get_object_or_404, render
+from django.http import Http404, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 
@@ -28,6 +28,7 @@ from edadmin.forms import (
     SubmissionAdmissibilityForm,
     SubmissionAdmissionForm,
 )
+from submissions.tasks import create_iThenticate_submission
 
 
 #################
@@ -215,6 +216,46 @@ def _hx_plagiarism_iThenticate_assess(request, identifier_w_vn_nr):
         "edadmin/incoming/_hx_plagiarism_iThenticate_assess.html",
         context,
     )
+
+
+@login_required
+@user_passes_test(is_edadmin)
+def _hx_plagiarism_iThenticate_report_submit(request, identifier_w_vn_nr):
+    submission = get_object_or_404(
+        Submission, preprint__identifier_w_vn_nr=identifier_w_vn_nr
+    )
+
+    try:
+        create_iThenticate_submission(submission.id)
+    except Exception as e:
+        return HTMXResponse(
+            f"Error creating iThenticate submission: {str(e)}", tag="danger"
+        )
+
+    return HTMXResponse("Submitted successfully", tag="success")
+
+
+@login_required
+@user_passes_test(is_edadmin)
+def iThenticate_report_viewer(request, identifier_w_vn_nr):
+    submission = get_object_or_404(
+        Submission, preprint__identifier_w_vn_nr=identifier_w_vn_nr
+    )
+
+    try:
+        report = submission.iThenticate_plagiarism_report
+    except submission.iThenticate_plagiarism_report.RelatedObjectDoesNotExist:
+        raise Http404("No iThenticate report found for this submission.")
+
+    try:
+        contributor = request.user.contributor
+        report_url = report.get_report_url(contributor)
+    except ValueError as e:
+        return HTMXResponse(
+            f"Error generating iThenticate report URL: {str(e)}", tag="danger"
+        )
+
+    return redirect(report_url)
 
 
 #############

@@ -54,6 +54,16 @@ urlpatterns = [  # building on /edadmin/incoming/
                                             incoming._hx_plagiarism_iThenticate_assess,
                                             name="_hx_plagiarism_iThenticate_assess",
                                         ),
+                                        path(
+                                            "submit_report",
+                                            incoming._hx_plagiarism_iThenticate_report_submit,
+                                            name="_hx_plagiarism_iThenticate_report_submit",
+                                        ),
+                                        path(
+                                            "view_report",
+                                            incoming.iThenticate_report_viewer,
+                                            name="iThenticate_report_viewer",
+                                        ),
                                     ]
                                 ),
                             ),  # end iThenticate/

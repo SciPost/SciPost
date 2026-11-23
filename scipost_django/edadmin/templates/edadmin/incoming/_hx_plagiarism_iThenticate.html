@@ -37,8 +37,30 @@
       </div>
 
       <div class="col-auto">
-        {% include "icons/circle-progress.html" with value=submission.iThenticate_plagiarism_report.percent_match|default:0 stroke=10%}
+        <div class="d-flex flex-column align-items-center">
+          {% include "icons/circle-progress.html" with value=submission.iThenticate_plagiarism_report.percent_match|default:0 stroke=10%}
+          {% if submission.iThenticate_plagiarism_report.submitted and not submission.iThenticate_plagiarism_report.percent_match %}
+            <span class="fs-3">No score yet</span>
+            <span class="text-truncate">Check again later</span>
+          {% endif %}
+          {% if submission.iThenticate_plagiarism_report.percent_match %}
+            <a class="btn btn-primary mt-2"
+               href="{% url 'submissions:iThenticate_plagiarism_report' submission.preprint.identifier_w_vn_nr %}"
+               target="_blank">View Report</a>
+          {% endif %}
+          {% if not submission.iThenticate_plagiarism_report.submitted %}
+            <button
+              class="btn btn-primary mt-2"
+              hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_submit' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
+              hx-target="closest details"
+              hx-swap="outerHTML"
+            >
+              Submit to iThenticate
+            </button>
+          {% endif %}
+        </div>
       </div>
+
       <div class="col-12">
         <div id="submission-{{ submission.pk }}-plagiarism-iThenticate-assessment"
           class="m-2 p-2 border border-2 border-warning"

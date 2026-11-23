@@ -3836,7 +3836,10 @@ class PlagiarismReportPDFView(
         submission = self.get_object()
         if not submission.iThenticate_plagiarism_report:
             raise Http404
-        url = submission.iThenticate_plagiarism_report.get_report_url()
+
+        url = submission.iThenticate_plagiarism_report.get_report_url(
+            self.request.user.contributor.profile.id
+        )
 
         if not url:
             raise Http404

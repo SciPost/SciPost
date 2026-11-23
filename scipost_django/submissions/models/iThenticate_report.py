@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from .submission import Submission
+    from scipost.models import Contributor
+
 
 class iThenticateReport(TimeStampedModel):
     """iThenticate plagiarism report for a Submission."""
@@ -95,13 +97,29 @@ class iThenticateReport(TimeStampedModel):
             },
         )
 
-    def get_report_url(self):
+    def get_report_url(self, contributor: "Contributor"):
         """Request and return new read-only url from the iThenticate API."""
-        return self.tca_report.get_viewer_url()
+        from submissions.plagiarism import SciPostiThenticateService
+
+        if not (profile := getattr(contributor, "profile", None)):
+            raise ValueError(
+                "Provided contributor does not have a profile. "
+                "Cannot generate iThenticate report URL."
+            )
+
+        service = SciPostiThenticateService()
+        report = self.tca_report
+        report.set_client(service.client)
+
+        return report.get_viewer_url(viewer_user_id=profile.id)
 
     @property
     def processed(self):
         return self.generated_time is not None
+
+    @property
+    def submitted(self):
+        return self.uploaded_time is not None
 
     @property
     def score(self):
