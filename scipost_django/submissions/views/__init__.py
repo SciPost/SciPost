@@ -5,6 +5,7 @@ __license__ = "AGPL v3"
 import datetime
 import hmac
 import json
+import logging
 import re
 
 from django.contrib.contenttypes.models import ContentType
@@ -28,7 +29,7 @@ from django.contrib.auth.mixins import (
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
 from django.conf import settings
-from django.db import transaction, IntegrityError
+from django.db import transaction, IntegrityError, DatabaseError
 from django.db.models import Q, QuerySet
 from django.http import (
     Http404,
@@ -37,6 +38,7 @@ from django.http import (
     HttpResponseBadRequest,
     HttpResponseForbidden,
     HttpResponseRedirect,
+    HttpResponseServerError,
 )
 from django.shortcuts import get_object_or_404, get_list_or_404, render, redirect
 from django.template import Template, Context
@@ -4015,17 +4017,33 @@ class iThenticateWebhookView(View):
     def __init__(self, **kwargs):
         super().__init__(**kwargs)
         self.service = SciPostiThenticateService()
+        self.logger = logging.getLogger("scipost.integrations.iThenticate.webhook")
 
     def post(self, request, *args, **kwargs):
+        event_type_str = request.headers.get("X-Turnitin-Eventtype")
+        logger_extras = {"event_type": event_type_str}
+
         if not (signature := request.headers.get("X-Turnitin-Signature")):
+            self.logger.warning(
+                "Missing signature in iThenticate webhook request",
+                extra=logger_extras,
+            )
             return HttpResponseBadRequest("Missing signature")
         if not self.verify_signature(request.body, signature):
+            self.logger.warning(
+                "Invalid signature in iThenticate webhook request",
+                extra=logger_extras,
+            )
             return HttpResponseForbidden("Invalid signature")
 
-        if event_type_str := request.headers.get("X-Turnitin-Eventtype"):
+        if event_type_str:
             try:
                 event_type = TCA.WebhookEventType(event_type_str)
             except ValueError:
+                self.logger.exception(
+                    "Invalid event type in iThenticate webhook request",
+                    extra=logger_extras,
+                )
                 return HttpResponseBadRequest("Invalid event type")
         else:
             return HttpResponseBadRequest("Missing event type")
@@ -4033,18 +4051,43 @@ class iThenticateWebhookView(View):
         try:
             request_data = json.loads(request.body)
         except json.JSONDecodeError:
+            self.logger.exception(
+                "Invalid JSON payload in iThenticate webhook request",
+                extra=logger_extras,
+            )
             return HttpResponseBadRequest("Invalid JSON payload as request body")
+
+        preprint_identifier = (
+            request_data.get("metadata", {})
+            .get("custom", {})
+            .get("preprint_identifier")
+        )
+        logger_extras.update({"preprint_identifier": preprint_identifier})
 
         match event_type:
             case TCA.WebhookEventType.SUBMISSION_COMPLETE:
-                self.process_submission_complete(request_data)
+                try:
+                    self.process_submission_complete(request_data)
+                except Exception:
+                    self.logger.exception(
+                        "Failed to process iThenticate submission-complete webhook",
+                        extra=logger_extras,
+                    )
+                    return HttpResponseServerError("Webhook processing failed")
                 return HttpResponse(
                     status=200,
                     content="Submission complete event processed successfully",
                 )
 
             case TCA.WebhookEventType.SIMILARITY_COMPLETE:
-                self.process_similarity_complete(request_data)
+                try:
+                    self.process_similarity_complete(request_data)
+                except Exception:
+                    self.logger.exception(
+                        "Failed to process iThenticate similarity-complete webhook",
+                        extra=logger_extras,
+                    )
+                    return HttpResponseServerError("Webhook processing failed")
                 return HttpResponse(
                     status=200,
                     content="Similarity complete event processed successfully",
