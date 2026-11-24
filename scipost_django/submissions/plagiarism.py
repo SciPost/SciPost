@@ -57,11 +57,13 @@ class SciPostiThenticateService(TCA.iThenticateService):
             email=profile.email or "unknown@example.com",
         )
 
-    def tca_group_from_journal(self, journal: Journal) -> TCA.Group:
-        """Create an iThenticate group from a SciPost Journal,
-        with the group context being the journal's academic field."""
-        acad_field_context = TCA.GroupContext(
-            name=journal.college.acad_field.name,
+    def tca_group_for_submission(self, submission: "Submission") -> TCA.Group:
+        """
+        Create an iThenticate group/context for the TCA Submission of the form:
+        <Context> - <Group> == <Journal Name> - <YYYY-MM>
+        """
+        journal_context = TCA.GroupContext(
+            name=submission.submitted_to.doi_label,
             owners=[
                 self.tca_user_from_profile(profile)
                 for profile in Profile.objects.filter(
@@ -70,11 +72,12 @@ class SciPostiThenticateService(TCA.iThenticateService):
             ],
         )
 
+        year_month = submission.submission_date.strftime("%Y-%m")
         group = TCA.Group(
-            id=str(journal.id),
-            name=journal.name,
+            id=f"{submission.submitted_to.doi_label}-{year_month}",
+            name=year_month,
             type=TCA.GroupType.FOLDER,
-            context=acad_field_context,
+            context=journal_context,
         )
         group.set_client(self.client)
 
@@ -84,8 +87,7 @@ class SciPostiThenticateService(TCA.iThenticateService):
         self, submission: "Submission"
     ) -> TCA.Submission:
         """Create an iThenticate submission from a SciPost Submission."""
-        journal_group = self.tca_group_from_journal(submission.submitted_to)
-        acad_field_context = journal_group.context
+        group = self.tca_group_for_submission(submission)
 
         tca_sub = TCA.Submission(
             title=submission.title,
@@ -94,11 +96,13 @@ class SciPostiThenticateService(TCA.iThenticateService):
                 for author in submission.author_profiles.all()
                 if (profile := author.profile)
             ],
-            group=journal_group,
-            group_context=acad_field_context,
+            group=group,
+            group_context=group.context,
             custom_metadata={
                 "preprint_identifier": submission.preprint.identifier_w_vn_nr
             },
+            submitter_default_permission_set=TCA.UserRole.EDITOR,
+            owner_default_permission_set=TCA.UserRole.APPLICANT,
         )
         tca_sub.set_client(self.client)
 

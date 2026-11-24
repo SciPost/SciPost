@@ -226,7 +226,7 @@ def _hx_plagiarism_iThenticate_report_submit(request, identifier_w_vn_nr):
     )
 
     try:
-        create_iThenticate_submission(submission.id)
+        create_iThenticate_submission(submission.id, request.user.id)
     except Exception as e:
         return HTMXResponse(
             f"Error creating iThenticate submission: {str(e)}", tag="danger"
