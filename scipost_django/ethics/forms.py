@@ -286,7 +286,9 @@ class GenAIDisclosureAppendageForm(GenAIDisclosureForm):
 
         super().__init__(*args, **kwargs)
 
-        self.fields["was_used"].disabled = True
+        if previous_disclosure and previous_disclosure.was_used:
+            self.fields["was_used"].disabled = True
+
         self.fields["use_details"].disabled = True
 
         self.helper.layout = Layout(
