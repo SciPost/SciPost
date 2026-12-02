@@ -77,6 +77,7 @@
             </person_name>
           {% endfor %}
         </contributors>
+        <jats:abstract>{{ update.publication.abstract_jats|safe }}</jats:abstract>
         <publication_date media_type='online'>
           <month>{{ update.publication_date|date:'m' }}</month>
           <day>{{ update.publication_date|date:'d' }}</day>
