@@ -49,9 +49,9 @@
         {% if journal.active %}
           <p>{{ journal.name_prose|capfirst }} is published by the SciPost Foundation under the journal doi: 10.21468/{{ journal.doi_label }}{% if journal.issn %} and ISSN {{ journal.issn }}{% endif %}.</p>
         {% endif %}
-	{% if journal.has_DOAJ_Seal %}
+	{% if journal.is_included_in_DOAJ %}
 	  <p class="mb-1">
-	    {{ journal.name_prose|capfirst }} has been awarded the DOAJ Seal <img src="{% static 'scipost/images/DOAJ_Seal_logo_big.png' %}" alt="DOAJ Seal" width="40"> from the <a href="https://doaj.org">Directory of Open Access Journals</a>.
+	    {{ journal.name_prose|capfirst }} is included in the <a href="https://doaj.org">Directory of Open Access Journals</a>.
 	  </p>
 	{% endif %}
 	{% if journal.has_CLOCKSS %}

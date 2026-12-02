@@ -13,9 +13,6 @@
 	  <div class="card">
 	    <div class="card-header {{ journal.doi_label }}">
 	      <a href="{{ journal.get_absolute_url }}">{{ journal.name }}</a>
-	      {% if journal.has_DOAJ_Seal %}
-		<a href="https://doaj.org" class="float-end"><img src="{% static 'scipost/images/DOAJ_Seal_logo_big.png' %}" alt="DOAJ Seal" width="20em"></a>
-	      {% endif %}
 	    </div>
 	    <div class="card-body">
 	      {% automarkup journal.blurb %}

@@ -134,7 +134,7 @@ class Journal(models.Model):
         default=1,
     )
 
-    has_DOAJ_Seal = models.BooleanField(default=False)
+    is_included_in_DOAJ = models.BooleanField(default=False)
 
     has_CLOCKSS = models.BooleanField(default=True)
 
