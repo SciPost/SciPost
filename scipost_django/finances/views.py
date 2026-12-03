@@ -896,8 +896,9 @@ class SubsidyCollectiveUpdateView(PermissionsMixin, UpdateView):
         return self.object.get_absolute_url()
 
 
-class SubsidyCollectiveRenewFormView(FormView):
+class SubsidyCollectiveRenewFormView(PermissionsMixin, FormView):
     template_name = "finances/subsidy_collective_renew_form.html"
+    permission_required = "scipost.can_manage_subsidies"
     form_class = SubsidyCollectiveRenewForm
 
     def dispatch(self, request: HttpRequest, *args, **kwargs):
