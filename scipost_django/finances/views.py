@@ -51,8 +51,6 @@ from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.views.generic.list import ListView
 
 from .forms import (
-    SubsidyAttachmentInlineLinkForm,
-    SubsidyAttachmentSearchForm,
     SubsidyCollectiveForm,
     SubsidyCollectiveRenewForm,
     SubsidyForm,
@@ -703,79 +701,6 @@ class SubsidyAttachmentDeleteView(PermissionsMixin, DeleteView):
             return reverse_lazy("finances:subsidy_details", kwargs={"pk": subsidy.id})
 
         return reverse_lazy("finances:subsidies")
-
-
-@login_required()
-@permission_required("scipost.can_manage_subsidies", raise_exception=True)
-def subsidyattachment_orphaned_list(request):
-    nr_orphaned_subsidies = SubsidyAttachment.objects.orphaned().count()
-    return TemplateResponse(
-        request,
-        "finances/subsidyattachment_orphaned_list.html",
-        {
-            "nr_orphaned_subsidies": nr_orphaned_subsidies,
-        },
-    )
-
-
-def _hx_subsidyattachment_search_form(request, filter_set: str):
-    form = SubsidyAttachmentSearchForm(user=request.user)
-
-    if filter_set == "empty":
-        form.apply_filter_set({}, none_on_empty=True)
-
-    context = {
-        "form": form,
-    }
-    return render(request, "finances/_hx_subsidyattachment_search_form.html", context)
-
-
-def _hx_subsidyattachment_list_page(request):
-    form = SubsidyAttachmentSearchForm(request.POST or None, user=request.user)
-    attachments = form.search()
-    paginator = Paginator(attachments, 16)
-    page_nr = request.GET.get("page")
-    page_obj = paginator.get_page(page_nr)
-    count = paginator.count
-    start_index = page_obj.start_index
-
-    context = {
-        "count": count,
-        "page_obj": page_obj,
-        "start_index": start_index,
-        "form_media": SubsidyAttachmentForm().media,
-    }
-    return render(request, "finances/_hx_subsidyattachment_list_page.html", context)
-
-
-def _hx_subsidyattachment_link_form(request, attachment_id):
-    attachment = get_object_or_404(SubsidyAttachment, pk=attachment_id)
-    subsidy_id = request.POST.get("subsidy", None)
-    subsidy = Subsidy.objects.get(pk=subsidy_id) if subsidy_id else None
-    subsidy_payment_id = request.POST.get("subsidy_payment", None)
-    subsidy_payment = (
-        SubsidyPayment.objects.get(pk=subsidy_payment_id)
-        if subsidy_payment_id
-        else None
-    )
-    form = SubsidyAttachmentInlineLinkForm(
-        request.POST or None,
-        instance=attachment,
-        initial={
-            "subsidy": subsidy or getattr(attachment, "subsidy", None),
-            "subsidy_payment": subsidy_payment,
-        },
-    )
-    if form.is_valid():
-        form.save()
-
-    context = {
-        "attachment": attachment,
-        "form": form,
-    }
-    return TemplateResponse(
-        request, "finances/_hx_subsidyattachment_link_form.html", context
-    )
 
 
 class HXDynselSubsidyAutocomplete(HXDynselAutocomplete):
