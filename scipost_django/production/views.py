@@ -514,8 +514,6 @@ def _hx_productionstream_actions_work_log(request, productionstream_id):
 
 
 is_production_user()
-
-
 @permission_required(
     "scipost.can_take_decisions_related_to_proofs", raise_exception=True
 )
@@ -1612,7 +1610,14 @@ def _hx_send_proofs(request, stream_id, version):
             "Proofs have not been sent. Please check the form.", tag="danger"
         )
 
-
+@is_production_user()
+@permission_required_htmx(
+    (
+        "scipost.can_view_production",
+        "scipost.can_run_proofs_by_authors",
+    ),
+    message="You cannot send proofs to the authors.",
+)
 def _hx_productionstream_change_action_buttons(request, productionstream_id, key):
     productionstream = get_object_or_404(ProductionStream, pk=productionstream_id)
 
@@ -1636,7 +1641,11 @@ def _hx_productionstream_change_action_buttons(request, productionstream_id, key
         },
     )
 
-
+@is_production_user()
+@permission_required_htmx(
+    ("scipost.can_view_production"),
+    message="You do not have permission to view this production stream.",
+)
 def _hx_productionstream_summary_assignees_status(request, productionstream_id):
     productionstream = get_object_or_404(ProductionStream, pk=productionstream_id)
 
@@ -1650,7 +1659,11 @@ def _hx_productionstream_summary_assignees_status(request, productionstream_id):
         context,
     )
 
-
+@is_production_user()
+@permission_required_htmx(
+    ("scipost.can_view_production"),
+    message="You do not have permission to view this production stream.",
+)
 def _hx_productionstream_search_form(request, filter_set: str):
     productionstream_search_form = ProductionStreamSearchForm(user=request.user)
 
@@ -1663,7 +1676,11 @@ def _hx_productionstream_search_form(request, filter_set: str):
     }
     return render(request, "production/_hx_productionstream_search_form.html", context)
 
-
+@is_production_user()
+@permission_required_htmx(
+    ("scipost.can_view_production"),
+    message="You do not have permission to view this production stream.",
+)
 def _hx_event_list(request, productionstream_id):
     productionstream = get_object_or_404(ProductionStream, pk=productionstream_id)
 
@@ -1678,7 +1695,11 @@ def _hx_event_list(request, productionstream_id):
         context,
     )
 
-
+@is_production_user()
+@permission_required_htmx(
+    ("scipost.can_view_production"),
+    message="You do not have permission to view this production stream.",
+)
 def _hx_productionstream_actions_bulk_assign_officers(request):
     if request.POST:
         productionstream_ids = (
