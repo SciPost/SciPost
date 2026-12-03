@@ -174,7 +174,17 @@ class HXDynselAutocomplete(View):
 
         return page_obj
 
+    def permissions_required(self) -> list[str]:
+        return [f"scipost.can_autocomplete_{self.model._meta.verbose_name_plural}"]
+
+    def user_has_permission(self) -> bool:
+        user = self.request.user
+        return user.is_authenticated and user.has_perms(self.permissions_required())
+
     def get_queryset(self):
+        if not self.user_has_permission():
+            return self.model.objects.none()
+
         result = self.search(
             self.model.objects.all(),
             self.q,

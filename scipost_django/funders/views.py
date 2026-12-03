@@ -33,6 +33,9 @@ from scipost.mixins import PermissionsMixin
 class HXDynselFunderAutocomplete(HXDynselAutocomplete):
     model = Funder
 
+    def permissions_required(self) -> list[str]:
+        return ["scipost.can_draft_publication"]
+
     def search(self, queryset, q):
         return queryset.filter(
             Q(name__unaccent__icontains=q)
@@ -47,19 +50,19 @@ class HXDynselFunderAutocomplete(HXDynselAutocomplete):
 class HXDynselGrantAutocomplete(HXDynselAutocomplete):
     model = Grant
 
+    def permissions_required(self) -> list[str]:
+        return ["scipost.can_draft_publication"]
+
     def search(self, queryset, q):
-        if not self.request.user.has_perm("scipost.can_draft_publication"):
-            return Grant.objects.none()
-        else:
-            return queryset.filter(
-                Q(funder__name__unaccent__icontains=q)
-                | Q(funder__acronym__icontains=q)
-                | Q(number__icontains=q)
-                | Q(recipient_name__unaccent__icontains=q)
-                | Q(recipient__dbuser__last_name__unaccent__icontains=q)
-                | Q(recipient__dbuser__first_name__unaccent__icontains=q)
-                | Q(further_details__icontains=q)
-            ).order_by("funder__name", "number")
+        return queryset.filter(
+            Q(funder__name__unaccent__icontains=q)
+            | Q(funder__acronym__icontains=q)
+            | Q(number__icontains=q)
+            | Q(recipient_name__unaccent__icontains=q)
+            | Q(recipient__dbuser__last_name__unaccent__icontains=q)
+            | Q(recipient__dbuser__first_name__unaccent__icontains=q)
+            | Q(further_details__icontains=q)
+        ).order_by("funder__name", "number")
 
 
 @permission_required("scipost.can_view_all_funding_info", raise_exception=True)

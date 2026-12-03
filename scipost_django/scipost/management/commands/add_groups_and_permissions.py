@@ -669,6 +669,13 @@ class Command(BaseCommand):
             )
         )
 
+        # Autocomplete
+        can_autocomplete_contributors, created = Permission.objects.get_or_create(
+            codename="can_autocomplete_contributors",
+            name="Can autocomplete Contributor objects",
+            content_type=content_type,
+        )
+
         # Assign permissions to groups
         SciPostAdmin.permissions.set(
             [
@@ -733,6 +740,7 @@ class Command(BaseCommand):
                 can_mark_submission_dormant,
                 can_explore_graphs,
                 can_plot_personal_fields,
+                can_autocomplete_contributors,
             ]
         )
 
@@ -837,6 +845,7 @@ class Command(BaseCommand):
                 can_fetch_coauthorships,
                 can_verify_coauthorships,
                 can_promote_coauthorships_to_conflicts_of_interest,
+                can_autocomplete_contributors,
             ]
         )
 
@@ -859,6 +868,7 @@ class Command(BaseCommand):
                 can_explore_graphs,
                 can_view_coauthorships,
                 can_fetch_coauthorships,
+                can_autocomplete_contributors,
             ]
         )
 
