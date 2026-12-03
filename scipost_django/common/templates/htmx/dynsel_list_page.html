@@ -1,13 +1,9 @@
-{% load scipost_extras %}
-
 {% for obj in page_obj %}
   <li class="result-item"
       role="option"
       tabindex="1"
-      hx-get="{% url "common:hx_dynsel_select_option" obj|content_type_id obj.id %}"
-      hx-target="previous select"
-      hx-swap="innerHTML"
-      hx-trigger="click consume">{{ obj }}</li>
+      data-dynsel-option
+      data-value="{{ obj.pk }}">{{ obj|force_escape }}</li>
 {% endfor %}
 
 <!-- Pagination -->

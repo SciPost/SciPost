@@ -4,7 +4,6 @@ __license__ = "AGPL v3"
 import json
 from typing import Any, Dict
 from django.contrib import messages
-from django.contrib.contenttypes.models import ContentType
 from django.core.paginator import Paginator
 from django.db.models.base import Model as Model
 from django.db.models.query import QuerySet
@@ -15,7 +14,6 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template.response import TemplateResponse
 from django.urls import reverse
-from django.utils.html import format_html
 from django.views import View
 from django.views.generic import FormView, ListView
 from django.views.generic.base import ContextMixin, TemplateResponseMixin
@@ -155,21 +153,6 @@ class HTMXInlineCRUDModelListView(ListView):
         context["list_url"] = self.request.path
         context["instance_type"] = self.instance_type
         return context
-
-
-class HXDynselSelectOptionView(View):
-    def get(self, request, content_type_id, object_id):
-        obj = self.get_object(content_type_id, object_id)
-
-        return HttpResponse(
-            format_html('<option value="{}" selected>{}</option>', obj.pk, str(obj))
-        )
-
-    def get_object(self, content_type_id, object_id):
-        model = ContentType.objects.get_for_id(content_type_id).model_class()
-        if model is None:
-            raise ValueError("Model not found")
-        return get_object_or_404(model, pk=object_id)
 
 
 class HXDynselAutocomplete(View):

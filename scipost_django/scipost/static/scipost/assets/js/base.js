@@ -1,6 +1,7 @@
 // Base scripts, imported for all pages
 
 import './../css/style.scss'
+import './dynsel.js'
 //import { Button, Navbar, Table } from 'bootstrap';
 import 'bootstrap'
 

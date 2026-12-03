@@ -26,7 +26,7 @@ from django.views.generic import FormView
 import matplotlib
 
 from common.utils.attachments import RelatedAttachment, attach_related
-from common.views import HXDynselAutocomplete, HXDynselSelectOptionView
+from common.views import HXDynselAutocomplete
 from finances.constants import SUBSIDY_TYPE_SPONSORSHIPAGREEMENT, SUBSIDY_PROMISED
 from finances.models.account import Account
 from finances.models.subsidy import SubsidyCollective
