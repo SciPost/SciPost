@@ -1495,8 +1495,9 @@ class CreatePublicationMetadataXMLView(
 
         return {**context, "valid": valid, "errors": errors, "xml_str": xml_str}
 
-
-class CreateProceedingsMetadataXMLView(UpdateView):
+class CreateProceedingsMetadataXMLView(
+    ProdSupervisorPublicationPermissionMixin, UpdateView
+):
     """
     To be called by an EdAdmin (or Production Supervisor) after all proceedings
     publications have been published. Populates the metadata_xml field of a Proceedings instance.
