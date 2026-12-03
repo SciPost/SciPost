@@ -807,7 +807,7 @@ def manage_publication_resources(request, doi_label):
         request, "journals/manage_publication_resources.html", context
     )
 
-
+@permission_required("scipost.can_draft_publication", raise_exception=True)
 def fetch_publication_resources(request, doi_label):
     publication = get_object_or_404(Publication, doi_label=doi_label)
     if (
@@ -868,7 +868,11 @@ class HTMXInlinePublicationResourceListView(HTMXInlineCRUDModelListView):
         context["publication"] = self.publication
         return context
 
-
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required("scipost.can_draft_publication", raise_exception=True),
+    name="dispatch",
+)
 class HTMXInlinePublicationResourceFormView(HTMXInlineCRUDModelFormView):
     form_class = HTMXInlinePublicationResourceForm
     instance_li_template_name = "journals/publication_resource_li.html"
