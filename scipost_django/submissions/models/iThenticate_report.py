@@ -111,7 +111,10 @@ class iThenticateReport(TimeStampedModel):
         report = self.tca_report
         report.set_client(service.client)
 
-        return report.get_viewer_url(viewer_user_id=profile.id)
+        return report.get_viewer_url(
+            viewer_user_id=profile.id,
+            viewer_default_permission_set="EDITOR",
+        )
 
     @property
     def processed(self):
