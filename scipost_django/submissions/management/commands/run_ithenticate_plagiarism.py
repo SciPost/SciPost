@@ -24,24 +24,24 @@ class Command(BaseCommand):
             .select_related("iThenticate_plagiarism_report")
         )
 
-        not_uploaded = submissions.filter(
-            Q(iThenticate_plagiarism_report__isnull=True)
-            | Q(
-                iThenticate_plagiarism_report__status__in=[
-                    STATUS_WAITING,
-                    STATUS_FAILED_UPLOAD,
-                ]
-            )
-        )
-        for i, submission in enumerate(not_uploaded[: self.MAX_TO_PROCESS]):
-            create_iThenticate_submission.apply_async(
-                (submission.id,), countdown=self.BASE_COUNTDOWN * i
-            )
-            self.stdout.write(
-                self.style.SUCCESS(
-                    f"Creating iThenticate submission for SciPost Submission {submission.id}"
-                )
-            )
+        # not_uploaded = submissions.filter(
+        #     Q(iThenticate_plagiarism_report__isnull=True)
+        #     | Q(
+        #         iThenticate_plagiarism_report__status__in=[
+        #             STATUS_WAITING,
+        #             STATUS_FAILED_UPLOAD,
+        #         ]
+        #     )
+        # )
+        # for i, submission in enumerate(not_uploaded[: self.MAX_TO_PROCESS]):
+        #     create_iThenticate_submission.apply_async(
+        #         (submission.id,), countdown=self.BASE_COUNTDOWN * i
+        #     )
+        #     self.stdout.write(
+        #         self.style.SUCCESS(
+        #             f"Creating iThenticate submission for SciPost Submission {submission.id}"
+        #         )
+        #     )
 
         not_generated = submissions.filter(
             iThenticate_plagiarism_report__status=STATUS_SENT
