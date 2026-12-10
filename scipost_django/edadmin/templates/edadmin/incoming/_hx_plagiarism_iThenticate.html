@@ -7,6 +7,14 @@
   <div class="row m-2">
     {% if not submission.iThenticate_plagiarism_report %}
       <p class="h2">Waiting for submission to iThenticate, check back later</p>
+      <button
+        class="btn btn-primary mt-2"
+        hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_submit' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
+        hx-target="closest details"
+        hx-swap="outerHTML"
+      >
+        Submit to iThenticate
+      </button>
     {% else %}
       <h3>iThenticate report</h3>
       <div class="col">
@@ -55,7 +63,11 @@
               hx-target="closest details"
               hx-swap="outerHTML"
             >
-              Submit to iThenticate
+              {% if submission.iThenticate_plagiarism_report.status == "fail_up" %}
+                Retry upload to iThenticate
+              {% else %}
+                Submit to iThenticate
+              {% endif %}
             </button>
           {% endif %}
         </div>
