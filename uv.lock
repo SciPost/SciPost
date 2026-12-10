@@ -1888,6 +1888,27 @@ wheels = [
 ]
 
 [[package]]
+name = "python-decouple"
+version = "3.8"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e1/97/373dcd5844ec0ea5893e13c39a2c67e7537987ad8de3842fe078db4582fa/python-decouple-3.8.tar.gz", hash = "sha256:ba6e2657d4f376ecc46f77a3a615e058d93ba5e465c01bbe57289bfb7cce680f", size = 9612, upload-time = "2023-03-01T19:38:38.143Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a2/d4/9193206c4563ec771faf2ccf54815ca7918529fe81f6adb22ee6d0e06622/python_decouple-3.8-py3-none-any.whl", hash = "sha256:d0d45340815b25f4de59c974b855bb38d03151d81b037d9e3f463b0c9f8cbd66", size = 9947, upload-time = "2023-03-01T19:38:36.015Z" },
+]
+
+[[package]]
+name = "python-decouple-stubs"
+version = "3.8.0.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "python-decouple" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/68/27/0d58fdf76d088ee21a7605ea6a48cd75d75400ed9322e6e3f1e933f8dd26/python_decouple_stubs-3.8.0.4.tar.gz", hash = "sha256:9926133d6ee609248a44e5c0ebc9f9391cbe221c8acb5d34980c1e70ac4007d0", size = 3335, upload-time = "2024-12-02T07:17:31.628Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dd/ea/dbe2ad5e2c935ebdb4398971348a64f261e1092c1dd307b376d0d328f842/python_decouple_stubs-3.8.0.4-py3-none-any.whl", hash = "sha256:2c1ea62305077651637b7e310427aca6d2627d214c438663a5fb3bd4b701b042", size = 4276, upload-time = "2024-12-02T07:17:30.062Z" },
+]
+
+[[package]]
 name = "python-discovery"
 version = "1.6.4"
 source = { registry = "https://pypi.org/simple" }
@@ -2171,6 +2192,7 @@ dependencies = [
     { name = "psycopg", extra = ["binary"] },
     { name = "pymemcache" },
     { name = "pyotp" },
+    { name = "python-decouple" },
     { name = "python-gitlab" },
     { name = "sentry-sdk" },
     { name = "urllib3" },
@@ -2185,6 +2207,7 @@ dev = [
     { name = "pre-commit" },
     { name = "pyopenssl" },
     { name = "pyright" },
+    { name = "python-decouple-stubs" },
     { name = "ruff" },
     { name = "werkzeug" },
 ]
@@ -2242,6 +2265,7 @@ requires-dist = [
     { name = "psycopg", extras = ["binary"], specifier = "~=3.2" },
     { name = "pymemcache", specifier = "==4.0.0" },
     { name = "pyotp", specifier = "==2.9.0" },
+    { name = "python-decouple", specifier = "==3.8" },
     { name = "python-gitlab", specifier = "==5.6.0" },
     { name = "sentry-sdk", specifier = "==2.22.0" },
     { name = "urllib3", specifier = ">=2.7.0,<3.0.0" },
@@ -2256,6 +2280,7 @@ dev = [
     { name = "pre-commit", specifier = "==4.3.0" },
     { name = "pyopenssl", specifier = "==25.0.0" },
     { name = "pyright", specifier = ">=1.1.414" },
+    { name = "python-decouple-stubs", specifier = "==3.8.0.4" },
     { name = "ruff", specifier = "==0.17.2" },
     { name = "werkzeug", specifier = "==3.1.3" },
 ]

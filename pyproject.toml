@@ -24,6 +24,9 @@ dependencies = [
     "psycopg[binary]~=3.2", # 2025-02-19 -- PostgreSQL database adapter
     "gunicorn==23.0.0",     # 2025-02-19 -- WSGI server
 
+    # Configuration
+    "python-decouple==3.8", # 2026-12-10 -- Load environment variables from .env file
+
     # Django extensions
     "djangorestframework==3.15.2",       # 2025-02-19 -- API framework
     "djangorestframework-csv==3.0.2",    # 2025-02-19 -- CSV renderer for DRF
@@ -90,6 +93,8 @@ dev = [
     "ruff==0.17.2",                # 2026-10-26
     "pre-commit==4.3.0",           # 2026-10-26
     "pyright>=1.1.414",            # 2026-10-26
+    ### Stubs for typing ###
+    "python-decouple-stubs==3.8.0.4", # 2026-12-10
 ]
 test = [
     "factory-boy==3.3.3", # 2025-02-19
