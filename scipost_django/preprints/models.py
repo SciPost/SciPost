@@ -8,7 +8,7 @@ import requests
 from django.urls import reverse
 from django.db import models
 
-from SciPost_v1.settings.base import SCIPOST_USER_AGENT, get_secret
+from SciPost_v1.settings.base import SCIPOST_USER_AGENT
 from common.utils import get_current_domain
 from submissions.exceptions import PreprintDocumentNotFoundError
 
@@ -63,7 +63,7 @@ class Preprint(models.Model):
             return self._file.read()
         url = self.citation_pdf_url
         headers = {"User-Agent": SCIPOST_USER_AGENT}
-        if captcha_auth := get_secret("PREPRINT_SERVER_CAPTCHA_AUTH"):
+        if captcha_auth := settings.PREPRINT_SERVER_CAPTCHA_AUTH:
             headers |= {"Cookie": f"captchaAuth={captcha_auth}"}
 
         response = requests.get(url, headers=headers)

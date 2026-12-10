@@ -8,7 +8,6 @@ from django.utils import timezone
 
 from tqdm import tqdm
 
-from SciPost_v1.settings.base import get_secret
 from journals.constants import INDIVIDUAL_PUBLICATIONS, ISSUES_AND_VOLUMES, ISSUES_ONLY
 from journals.models import Journal, Issue
 
@@ -79,8 +78,8 @@ class Command(BaseCommand):
         ftp_connection.quit()
 
     def create_ftp_connection(self):
-        ftp = ftplib.FTP(get_secret("CLOCKSS_FTP_HOST"))
-        ftp.login(get_secret("CLOCKSS_FTP_USER"), get_secret("CLOCKSS_FTP_PASSWORD"))
+        ftp = ftplib.FTP(settings.CLOCKSS_FTP_HOST)
+        ftp.login(settings.CLOCKSS_FTP_USER, settings.CLOCKSS_FTP_PASSWORD)
         return ftp
 
     def get_container_files_to_archive(self, container: Journal | Issue):

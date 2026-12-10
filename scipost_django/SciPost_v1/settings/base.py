@@ -394,6 +394,14 @@ CROSSREF_DEPOSIT_EMAIL = get_secret(
 )
 CROSSREF_SCHEMA_FILE = "crossref/schemas/crossref5.5.0.xsd"
 
+## CLOCKSS
+CLOCKSS_FTP_HOST = get_secret("CLOCKSS_FTP_HOST", default="ftp.clockss.org")
+CLOCKSS_FTP_USER = get_secret("CLOCKSS_FTP_USER", default="")
+CLOCKSS_FTP_PASSWORD = get_secret("CLOCKSS_FTP_PASSWORD", default="")
+
+## Arxiv
+PREPRINT_SERVER_CAPTCHA_AUTH = get_secret("PREPRINT_SERVER_CAPTCHA_AUTH", default="")
+
 ## Google reCaptcha
 ## with Google's global (public test) keys
 ## https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha-v2-what-should-i-do
