@@ -267,6 +267,102 @@ def _hx_plagiarism_iThenticate_report_submit(request, identifier_w_vn_nr):
 
 @login_required
 @user_passes_test(is_edadmin)
+def _hx_plagiarism_iThenticate_report_poll(request, identifier_w_vn_nr):
+    submission = get_object_or_404(
+        Submission, preprint__identifier_w_vn_nr=identifier_w_vn_nr
+    )
+    try:
+        report = submission.iThenticate_plagiarism_report
+    except iThenticateReport.DoesNotExist:
+        report = None
+
+    if not report or not report.submitted:
+        messages.warning(
+            request,
+            "You must submit the iThenticate document before checking its status.",
+        )
+        return render(
+            request,
+            "edadmin/incoming/_hx_plagiarism_iThenticate.html",
+            {"submission": submission},
+        )
+
+    service = SciPostiThenticateService()
+    try:
+        report, api_status = update_ithenticate_report_score(report, service=service)
+    except HTTPError as error:
+        if is_eula_required(error):
+            return _redirect_to_ithenticate_eula(request)
+        if error.response is not None and error.response.status_code == 404:
+            if report.status in (STATUS_SENT, STATUS_PROCESSED):
+                try:
+                    request_ithenticate_report(report, service)
+                except HTTPError as request_error:
+                    if is_eula_required(request_error):
+                        return _redirect_to_ithenticate_eula(request)
+
+                    messages.error(
+                        request,
+                        f"Error requesting the iThenticate report: {request_error}",
+                    )
+                    return render(
+                        request,
+                        "edadmin/incoming/_hx_plagiarism_iThenticate.html",
+                        {"submission": submission},
+                    )
+                report.refresh_from_db()
+                messages.success(
+                    request,
+                    "The document is uploaded. Report generation has been requested.",
+                )
+            else:
+                messages.warning(
+                    request,
+                    "The iThenticate report is not available yet.",
+                )
+        else:
+            messages.error(
+                request,
+                f"Error retrieving the iThenticate report: {error}",
+            )
+    else:
+        if api_status == SimilarityReportStatus.COMPLETE:
+            messages.success(request, "iThenticate report retrieved successfully.")
+        elif api_status == SimilarityReportStatus.PENDING:
+            messages.warning(
+                request,
+                "The iThenticate report is still being generated. Check again later.",
+            )
+        elif api_status == SimilarityReportStatus.ERROR:
+            try:
+                request_ithenticate_report(report, service)
+            except HTTPError as request_error:
+                if is_eula_required(request_error):
+                    return _redirect_to_ithenticate_eula(request)
+                messages.error(
+                    request,
+                    f"The previous report generation failed, and retrying failed: {request_error}",
+                )
+            else:
+                messages.warning(
+                    request,
+                    "The previous report generation failed. A new request was submitted.",
+                )
+        else:
+            messages.warning(
+                request,
+                "The iThenticate report is not available yet. Check again later.",
+            )
+
+    return render(
+        request,
+        "edadmin/incoming/_hx_plagiarism_iThenticate.html",
+        {"submission": submission},
+    )
+
+
+@login_required
+@user_passes_test(is_edadmin)
 def iThenticate_report_viewer(request, identifier_w_vn_nr):
     submission = get_object_or_404(
         Submission, preprint__identifier_w_vn_nr=identifier_w_vn_nr

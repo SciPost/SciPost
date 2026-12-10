@@ -60,6 +60,11 @@ urlpatterns = [  # building on /edadmin/incoming/
                                             name="_hx_plagiarism_iThenticate_report_submit",
                                         ),
                                         path(
+                                            "poll_report",
+                                            incoming._hx_plagiarism_iThenticate_report_poll,
+                                            name="_hx_plagiarism_iThenticate_report_poll",
+                                        ),
+                                        path(
                                             "view_report",
                                             incoming.iThenticate_report_viewer,
                                             name="iThenticate_report_viewer",
