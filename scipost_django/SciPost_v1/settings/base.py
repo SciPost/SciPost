@@ -437,11 +437,11 @@ MAX_EMAIL_MIME_FILE_SIZE = 25000000
 
 
 # iThenticate Python API credentials
-TCA_TENANT = "test_tca_tenant"
-TCA_API_KEY = "test_tca_api_key"
-TCA_INTEGRATION_NAME = "test_tca_integration_name"
-TCA_INTEGRATION_VERSION = "test_tca_integration_version"
-TCA_WEBHOOK_SIGNING_SECRET = "test_tca_webhook_signing_secret"
+TCA_TENANT = get_secret("TCA_TENANT")
+TCA_API_KEY = get_secret("TCA_API_KEY")
+TCA_INTEGRATION_NAME = get_secret("TCA_INTEGRATION_NAME")
+TCA_INTEGRATION_VERSION = get_secret("TCA_INTEGRATION_VERSION")
+TCA_WEBHOOK_SIGNING_SECRET = get_secret("TCA_WEBHOOK_SIGNING_SECRET")
 
 # Own settings
 JOURNALS_DIR = "journals"
