@@ -48,8 +48,7 @@ from django.utils.html import format_html
 from django.utils.timezone import timedelta
 from django.views import View
 from django.views.decorators.http import require_POST
-from django.views.generic.base import RedirectView
-from django.views.generic.detail import SingleObjectMixin, DetailView
+from django.views.generic.detail import DetailView
 from django.views.generic.edit import CreateView, UpdateView
 from django.views.generic.list import ListView
 
@@ -3822,36 +3821,6 @@ def accept_puboffer(request, identifier_w_vn_nr):
     return redirect(reverse("scipost:personal_page"))
 
 
-class PlagiarismReportPDFView(
-    SubmissionAdminViewMixin, SingleObjectMixin, RedirectView
-):
-    """Redirect to Plagiarism report PDF at iThenticate."""
-
-    permission_required = "scipost.can_do_plagiarism_checks"
-    editorial_page = True
-
-    # Reset queryset to all submissions (if user is edadmin)
-    def get_queryset(self):
-        if is_edadmin(self.request.user):
-            return Submission.objects.all()
-        else:
-            return super().get_queryset()
-
-    def get_redirect_url(self, *args, **kwargs):
-        """Get the temporary url provided by the iThenticate API."""
-        submission = self.get_object()
-        if not submission.iThenticate_plagiarism_report:
-            raise Http404
-
-        url = submission.iThenticate_plagiarism_report.get_report_url(
-            self.request.user.contributor
-        )
-
-        if not url:
-            raise Http404
-        return url
-
-
 class PlagiarismInternalView(SubmissionAdminViewMixin, DetailView):
     """
     Check for matching title, author, abstract in Submissions and Publications.
@@ -4136,6 +4105,8 @@ class iThenticateWebhookView(View):
         report = iThenticateReport.objects.get(
             to_submission__preprint__identifier_w_vn_nr=preprint_identifier
         )
+        if report.is_legacy:
+            return
         report.submission_raw_data |= data
         report.status = STATUS_PROCESSED
         report.save()
@@ -4155,6 +4126,8 @@ class iThenticateWebhookView(View):
         report = iThenticateReport.objects.get(
             to_submission__preprint__identifier_w_vn_nr=preprint_identifier
         )
+        if report.is_legacy:
+            return
         update_ithenticate_report_score(report, report_data=data, completed=True)
 
 class HXRefereeIndicationFormSetView(HXFormSetView):

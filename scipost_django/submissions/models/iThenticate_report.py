@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils.functional import cached_property
 from scipost.behaviors import TimeStampedModel
 
-from ..constants import PLAGIARISM_STATUSES, STATUS_WAITING
+from ..constants import PLAGIARISM_STATUSES, STATUS_RECEIVED, STATUS_WAITING
 
 import ithenticate_python_api.core as TCA
 
@@ -125,6 +125,47 @@ class iThenticateReport(TimeStampedModel):
         return self.uploaded_time is not None
 
     @property
+    def remote_submission_id(self):
+        return self.submission_raw_data.get("id")
+
+    @property
+    def is_legacy(self):
+        return "doc_id" in self.old_data and not self.remote_submission_id
+
+    def get_report_id(self) -> uuid.UUID | str | None:
+        """Return the identifier used by the iThenticate report viewer."""
+        if self.is_legacy:
+            doc_id = self.old_data.get("doc_id")
+            return f"oid:21:{doc_id}" if doc_id else None
+
+        if submission_id := self.remote_submission_id:
+            try:
+                return uuid.UUID(str(submission_id))
+            except ValueError:
+                return None
+        return None
+
+    @property
+    def api_version(self):
+        if self.is_legacy:
+            return "v1"
+        return "v2"
+
+    @property
+    def is_complete(self):
+        return self.processed or self.status == STATUS_RECEIVED
+
+    @property
+    def has_score(self):
+        return (self.is_legacy or self.is_complete) and self.report_raw_data.get(
+            "overall_match_percentage"
+        ) is not None
+
+    @property
+    def is_viewable(self):
+        return (self.is_legacy or self.is_complete) and self.get_report_id() is not None
+
+    @property
     def score(self):
         """Return the iThenticate score returned by their API as saved in the database."""
         return self.percent_match
@@ -132,7 +173,10 @@ class iThenticateReport(TimeStampedModel):
     @cached_property
     def tca_report(self) -> "TCA.SimilarityReport":
         """Return the iThenticateReport as a TCA SimilarityReport object."""
-        submission = TCA.Submission.from_response_data(self.submission_raw_data)
+        submission_data = self.submission_raw_data
+        if self.is_legacy:
+            submission_data = {"id": self.get_report_id()}
+        submission = TCA.Submission.from_response_data(submission_data)
         report = TCA.SimilarityReport.from_response_data(
             self.report_raw_data, submission=submission
         )

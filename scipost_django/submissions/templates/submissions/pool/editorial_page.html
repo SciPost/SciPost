@@ -177,21 +177,7 @@ container border border-warning border-3
       <tr>
         <td>Plagiarism report:</td>
         <td>
-          {% if submission.iThenticate_plagiarism_report %}
-            {% if submission.iThenticate_plagiarism_report.percent_match %}
-              <b>{{ submission.iThenticate_plagiarism_report.percent_match }}%</b>
-            {% else %}
-              <em>Scan in progress</em>
-              {% if perms.scipost.can_do_plagiarism_checks %}
-                <br>
-                <a href="{% url 'submissions:plagiarism' submission.preprint.identifier_w_vn_nr %}">Update plagiarism score</a>
-              {% endif %}
-            {% endif %}
-          {% elif perms.scipost.can_do_plagiarism_checks %}
-            <em>No plagiarism report found.</em>
-            <br>
-            <a href="{% url 'submissions:plagiarism' submission.preprint.identifier_w_vn_nr %}">Run plagiarism check</a>
-          {% endif %}
+          {% include "submissions/pool/_ithenticate_report_summary.html" %}
         </td>
       </tr>
     {% endif %}

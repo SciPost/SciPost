@@ -1,0 +1,34 @@
+{% with report=submission.iThenticate_plagiarism_report %}
+  <div class="d-inline-flex flex-column align-items-center gap-1">
+    {% if report.has_score %}
+      {% include "icons/circle-progress.html" with value=report.score width=44 height=44 fontsize=30 only %}
+    {% else %}
+      {% include "icons/circle-progress.html" with value=None width=44 height=44 only %}
+      {% if report.is_legacy %}
+        <span class="text-muted">Historical report without a score</span>
+      {% elif report %}
+        <span class="text-muted">{{ report.get_status_display }}</span>
+      {% else %}
+        <span class="text-muted">No iThenticate report</span>
+      {% endif %}
+    {% endif %}
+
+    {% if perms.scipost.can_do_plagiarism_checks %}
+      {% if report.is_viewable %}
+        <a class="btn btn-sm btn-primary"
+           href="{% url 'submissions:iThenticate_plagiarism_report' submission.preprint.identifier_w_vn_nr %}"
+           target="_blank"
+           rel="noopener">View report</a>
+      {% elif not report.is_legacy and not report.is_complete %}
+        <a class="btn btn-sm btn-outline-primary"
+           href="{% url 'submissions:plagiarism' submission.preprint.identifier_w_vn_nr %}">
+          {% if report.submitted %}
+            Check report status
+          {% else %}
+            Run plagiarism check
+          {% endif %}
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endwith %}

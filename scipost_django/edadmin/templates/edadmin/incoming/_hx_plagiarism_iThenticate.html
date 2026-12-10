@@ -1,96 +1,20 @@
-<details class="border">
+<details class="border"{% if expanded %} open{% endif %}>
   <summary class="p-2 bg-primary bg-opacity-10 d-flex justify-content-between align-items-center">
-    <span class="fs-3">iThenticate Plagiarism check</span>
+    <span class="fs-3">iThenticate plagiarism check</span>
     {% include "edadmin/incoming/plagiarism_assessment_status_span.html" with assessment=submission.iThenticate_plagiarism_assessment %}
-    </div>
   </summary>
-  <div class="row m-2">
-    {% if not submission.iThenticate_plagiarism_report %}
-      <p class="h2">Waiting for submission to iThenticate, check back later</p>
-      <button
-        class="btn btn-primary mt-2"
-        hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_submit' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
-        hx-target="closest details"
-        hx-swap="outerHTML"
-      >
-        Submit to iThenticate
-      </button>
-    {% else %}
-      <h3>iThenticate report</h3>
-      <div class="col">
-        <table class="table">
-          <tr>
-            <th>Status</th>
-            <td>{{ submission.iThenticate_plagiarism_report.get_status_display }}</td>
-          </tr>
-          <tr>
-            <th>Latest update</th>
-            <td>{{ submission.iThenticate_plagiarism_report.latest_activity|default:"Not available" }}</td>
-          </tr>
-          <tr>
-            <th>Uploaded on</th>
-            <td>{{ submission.iThenticate_plagiarism_report.uploaded_time|default:"Not uploaded" }}</td>
-          </tr>
-          {% if submission.iThenticate_plagiarism_report.processed %}
-            <tr>
-              <th>Processed</th>
-              <td>{{ submission.iThenticate_plagiarism_report.generated_time }}</td>
-            </tr>
-            <tr>
-              <th>Percent match</th>
-              <td>{{ submission.iThenticate_plagiarism_report.percent_match }}%</td>
-            </tr>
-          {% endif %}
-        </table>
-      </div>
-
-      <div class="col-auto">
-        <div class="d-flex flex-column align-items-center">
-          {% include "icons/circle-progress.html" with value=submission.iThenticate_plagiarism_report.percent_match|default:0 stroke=10%}
-          {% if submission.iThenticate_plagiarism_report.submitted and not submission.iThenticate_plagiarism_report.percent_match %}
-            <span class="fs-3">No score yet</span>
-            <span class="text-truncate">Check again later</span>
-          {% endif %}
-          {% if submission.iThenticate_plagiarism_report.percent_match %}
-            <a class="btn btn-primary mt-2"
-               href="{% url 'submissions:iThenticate_plagiarism_report' submission.preprint.identifier_w_vn_nr %}"
-               target="_blank">View Report</a>
-          {% endif %}
-          {% if not submission.iThenticate_plagiarism_report.submitted %}
-            <button
-              class="btn btn-primary mt-2"
-              hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_submit' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
-              hx-target="closest details"
-              hx-swap="outerHTML"
-            >
-              {% if submission.iThenticate_plagiarism_report.status == "fail_up" %}
-                Retry upload to iThenticate
-              {% else %}
-                Submit to iThenticate
-              {% endif %}
-            </button>
-          {% elif submission.iThenticate_plagiarism_report.status != "received" %}
-            <button
-              class="btn btn-outline-primary mt-2"
-              hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_poll' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
-              hx-target="closest details"
-              hx-swap="outerHTML"
-            >
-              Check iThenticate report
-            </button>
-          {% endif %}
-        </div>
-      </div>
-
-      <div class="col-12">
-        <div id="submission-{{ submission.pk }}-plagiarism-iThenticate-assessment"
-          class="m-2 p-2 border border-2 border-warning"
-          hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_assess' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
-          hx-trigger="load once"
-          >
-        </div>
+  <div class="m-2">
+    {% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_submit' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr as submit_url %}
+    {% url 'edadmin:incoming:_hx_plagiarism_iThenticate_report_poll' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr as poll_url %}
+    <div hx-boost="true" hx-target="closest details" hx-swap="outerHTML show:none">
+      {% include "submissions/admin/_ithenticate_report_panel.html" with submit_url=submit_url poll_url=poll_url %}
+    </div>
+    {% if submission.iThenticate_plagiarism_report %}
+      <div id="submission-{{ submission.pk }}-plagiarism-iThenticate-assessment"
+           class="m-2 p-2 border border-2 border-warning"
+           hx-get="{% url 'edadmin:incoming:_hx_plagiarism_iThenticate_assess' identifier_w_vn_nr=submission.preprint.identifier_w_vn_nr %}"
+           hx-trigger="load once">
       </div>
     {% endif %}
   </div>
-
 </details>

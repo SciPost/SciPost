@@ -45,14 +45,7 @@
             <div class="card-body">
               <h5 class="card-title mb-2">iThenticate</h5>
               <div class="d-flex gap-3 align-items-center">
-                {% if submission.iThenticate_plagiarism_report.score %}
-                  <span class="fs-2">{{ submission.iThenticate_plagiarism_report.score }}%</span>
-                  <a href="{% url 'submissions:iThenticate_plagiarism_report' submission.preprint.identifier_w_vn_nr %}"
-                  class="btn btn-sm btn-dark ms-auto"
-                  target="_blank">View Report</a>
-                {% else %}
-                  <button class="text-muted ms-auto fs-5 btn btn-sm btn-muted" disabled>No report</button>
-                {% endif %}
+                {% include "submissions/pool/_ithenticate_report_summary.html" %}
               </div>
             </div>
           </div>

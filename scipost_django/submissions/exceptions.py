@@ -32,7 +32,3 @@ class PreprintDocumentNotFoundError(BaseCustomException):
 
 class ArxivPDFNotFound(Exception):
     pass
-
-
-class InvalidDocumentError(Exception):
-    pass

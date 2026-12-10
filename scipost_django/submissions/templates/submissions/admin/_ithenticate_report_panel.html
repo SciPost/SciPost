@@ -1,0 +1,74 @@
+{% with report=submission.iThenticate_plagiarism_report %}
+  <div class="row gy-3 mb-3">
+    <div class="col-12 col-md">
+      {% if report %}
+        <dl class="row mb-0">
+          <dt class="col-sm-4">Status</dt>
+          <dd class="col-sm-8">{{ report.get_status_display }}</dd>
+          <dt class="col-sm-4">iThenticate API version</dt>
+          <dd class="col-sm-8">{{ report.api_version }}</dd>
+          {% if report.generated_time %}
+            <dt class="col-sm-4">Report generated</dt>
+            <dd class="col-sm-8">{{ report.generated_time }}</dd>
+          {% endif %}
+          {% if report.uploaded_time %}
+            <dt class="col-sm-4">Uploaded on</dt>
+            <dd class="col-sm-8">{{ report.uploaded_time }}</dd>
+          {% endif %}
+          <dt class="col-sm-4">Latest update</dt>
+          <dd class="col-sm-8">{{ report.latest_activity }}</dd>
+        </dl>
+      {% else %}
+        <p>No iThenticate report yet.</p>
+      {% endif %}
+    </div>
+
+    <div class="col-12 col-md-5 col-lg-4 text-center">
+      <figure class="mb-2">
+        {% if report.has_score %}
+          {% include "icons/circle-progress.html" with value=report.score only %}
+        {% else %}
+          {% include "icons/circle-progress.html" with value=None only %}
+        {% endif %}
+        <figcaption>Similarity score</figcaption>
+      </figure>
+
+      {% if report.is_viewable %}
+        <a class="btn btn-primary"
+           href="{% url 'submissions:iThenticate_plagiarism_report' submission.preprint.identifier_w_vn_nr %}"
+           target="_blank" rel="noopener">View report</a>
+      {% elif not report.is_legacy and not report.is_complete %}
+        {% if not report.submitted %}
+          <form method="post" enctype="multipart/form-data"{% if submit_url %} action="{{ submit_url }}"{% endif %}>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="submit">
+            {% if pdf_form %}
+              <p>Upload the manuscript PDF to run the check.</p>
+              <input type="hidden" name="manual_pdf" value="1">
+              <div class="mb-3">
+                {{ pdf_form.file.label_tag }}
+                {{ pdf_form.file }}
+                {{ pdf_form.file.errors }}
+              </div>
+            {% endif %}
+            <button type="submit" class="btn btn-primary">
+              {% if pdf_form %}
+                Upload PDF to iThenticate
+              {% elif report.status == "fail_up" %}
+                Retry upload to iThenticate
+              {% else %}
+                Submit to iThenticate
+              {% endif %}
+            </button>
+          </form>
+        {% elif report.remote_submission_id %}
+          <form method="post"{% if poll_url %} action="{{ poll_url }}"{% endif %}>
+            {% csrf_token %}
+            <input type="hidden" name="action" value="poll">
+            <button type="submit" class="btn btn-outline-primary">Check iThenticate report</button>
+          </form>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+{% endwith %}

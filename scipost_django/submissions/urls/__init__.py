@@ -16,6 +16,7 @@ from ..converters import (
 )
 
 from .. import views
+from ..views import plagiarism as plagiarism_views
 
 app_name = "submissions"
 
@@ -249,8 +250,13 @@ urlpatterns = [
         name="treated_submission_pdf_compile",
     ),
     path(
+        "admin/<identifier:identifier_w_vn_nr>/plagiarism",
+        plagiarism_views.PlagiarismView.as_view(),
+        name="plagiarism",
+    ),
+    path(
         "admin/<identifier:identifier_w_vn_nr>/plagiarism/iThenticate_report",
-        views.PlagiarismReportPDFView.as_view(),
+        plagiarism_views.PlagiarismReportViewer.as_view(),
         name="iThenticate_plagiarism_report",
     ),
     path(

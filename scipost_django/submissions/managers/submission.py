@@ -697,14 +697,3 @@ class SubmissionEventQuerySet(models.QuerySet):
         return self.filter(
             created__gte=timezone.now() - datetime.timedelta(hours=hours)
         )
-
-    def iThenticate_plagiarism_report_to_be_uploaded(self):
-        """Return Submissions that has not been sent to iThenticate for their plagiarism check."""
-        return self.filter(
-            models.Q(iThenticate_plagiarism_report__isnull=True)
-            | models.Q(iThenticate_plagiarism_report__status=constants.STATUS_WAITING)
-        ).distinct()
-
-    def iThenticate_plagiarism_report_to_be_updated(self):
-        """Return Submissions for which their iThenticateReport has not received a report yet."""
-        return self.filter(iThenticate_plagiarism_report__status=constants.STATUS_SENT)

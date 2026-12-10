@@ -37,8 +37,10 @@ def create_iThenticate_submission(
 @app.task(autoretry_for=(HTTPError,), retry_backoff=True)
 def request_iThenticate_report(scipost_submission_id: int):
     """Request a plagiarism report from iThenticate for a SciPost Submission."""
-    service = SciPostiThenticateService()
     submission = Submission.objects.get(id=scipost_submission_id)
+    report = getattr(submission, "iThenticate_plagiarism_report", None)
+    if not report or not report.remote_submission_id or report.is_complete:
+        return
     try:
         request_ithenticate_report(submission.iThenticate_plagiarism_report, service)
     except HTTPError:

@@ -84,7 +84,7 @@ class SciPostiThenticateService(TCA.iThenticateService):
             owners=[
                 self.tca_user_from_profile(profile)
                 for profile in Profile.objects.filter(
-                    contributor__dbuser__groups__name="Editorial Administration"
+                    contributor__dbuser__groups__name="Editorial Administrators"
                 )
             ],
         )
@@ -134,10 +134,10 @@ def create_ithenticate_submission(
     """Create and persist the remote iThenticate submission for a manuscript."""
     service = service or SciPostiThenticateService()
     report = iThenticateReport.objects.filter(to_submission=submission).first()
-    if report and report.submitted:
+    if report and (report.is_legacy or report.submitted):
         return report
 
-    if report and report.submission_raw_data.get("id"):
+    if report and report.remote_submission_id:
         tca_submission = TCA.Submission.from_response_data(report.submission_raw_data)
         tca_submission.set_client(service.client)
     else:
@@ -167,22 +167,24 @@ def create_ithenticate_submission(
 def submit_ithenticate_content(
     report: iThenticateReport,
     service: SciPostiThenticateService | None = None,
+    *,
+    document: bytes | None = None,
 ) -> iThenticateReport:
     """Upload a SciPost manuscript's PDF to its existing iThenticate submission."""
-    if report.submitted:
+    if report.is_legacy or report.submitted:
         return report
 
-    if not report.submission_raw_data:
+    if not report.remote_submission_id:
         raise ValueError("Cannot upload content without an iThenticate submission.")
 
     service = service or SciPostiThenticateService()
     tca_submission = TCA.Submission.from_response_data(report.submission_raw_data)
     tca_submission.set_client(service.client)
     submission = report.to_submission
+    if document is None:
+        document = submission.preprint.get_document()
     try:
-        tca_submission.upload_document(
-            submission.preprint.get_document(), submission.title + ".pdf"
-        )
+        tca_submission.upload_document(document, submission.title + ".pdf")
     except HTTPError:
         report.status = STATUS_FAILED_UPLOAD
         report.save()

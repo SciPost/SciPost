@@ -31,7 +31,6 @@ Submodules
    submissions.refereeing_cycles
    submissions.regexes
    submissions.search_indexes
-   submissions.services
    submissions.tasks
    submissions.urls
    submissions.utils
