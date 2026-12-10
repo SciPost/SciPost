@@ -2,34 +2,43 @@ __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
 
+from colleges.permissions import is_edadmin
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.contenttypes.models import ContentType
 from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
-
 from guardian.shortcuts import get_objects_for_user
-
-from colleges.permissions import is_edadmin
+from ithenticate_python_api.core.similarity import SimilarityReportStatus
 from journals.models import Publication
 from mails.utils import DirectMailUtil
 from pins.models import Note
+from requests import HTTPError
 from scipost.permissions import HTMXResponse
+from submissions.constants import STATUS_PROCESSED, STATUS_SENT
 from submissions.models import (
-    Submission,
     InternalPlagiarismAssessment,
+    Submission,
     iThenticatePlagiarismAssessment,
+    iThenticateReport,
+)
+from submissions.plagiarism import (
+    SciPostiThenticateService,
+    create_ithenticate_submission,
+    is_eula_required,
+    request_ithenticate_report,
+    submit_ithenticate_content,
+    update_ithenticate_report_score,
 )
 
 from edadmin.forms import (
     InternalPlagiarismAssessmentForm,
-    iThenticatePlagiarismAssessmentForm,
     SubmissionAdmissibilityForm,
     SubmissionAdmissionForm,
+    iThenticatePlagiarismAssessmentForm,
 )
-from submissions.tasks import create_iThenticate_submission
-
 
 #################
 # Admissibility #
@@ -114,7 +123,11 @@ def _hx_plagiarism_internal(request, identifier_w_vn_nr):
             "ratio_abstract": m["ratio_abstract"],
         }
         for m in submission.internal_plagiarism_matches.get("submission_matches", [])
-        if (s := Submission.objects.filter(preprint__identifier_w_vn_nr=m["identifier_w_vn_nr"]).first())
+        if (
+            s := Submission.objects.filter(
+                preprint__identifier_w_vn_nr=m["identifier_w_vn_nr"]
+            ).first()
+        )
     ]
 
     publication_matches = [
@@ -226,13 +239,30 @@ def _hx_plagiarism_iThenticate_report_submit(request, identifier_w_vn_nr):
     )
 
     try:
-        create_iThenticate_submission(submission.id, request.user.id)
-    except Exception as e:
-        return HTMXResponse(
-            f"Error creating iThenticate submission: {str(e)}", tag="danger"
+        service = SciPostiThenticateService()
+        report = create_ithenticate_submission(
+            submission, request.user.contributor.profile, service
+        )
+        submit_ithenticate_content(report, service)
+    except HTTPError as error:
+        messages.error(
+            request,
+            f"Error creating iThenticate submission: {error}",
+        )
+        return render(
+            request,
+            "edadmin/incoming/_hx_plagiarism_iThenticate.html",
+            {"submission": submission},
         )
 
-    return HTMXResponse("Submitted successfully", tag="success")
+    submission.refresh_from_db()
+    report.refresh_from_db()
+    messages.success(request, "iThenticate submission created successfully.")
+    return render(
+        request,
+        "edadmin/incoming/_hx_plagiarism_iThenticate.html",
+        {"submission": submission},
+    )
 
 
 @login_required

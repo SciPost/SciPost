@@ -71,13 +71,13 @@ from scipost.permissions import (
 from submissions.models.assignment import ConditionalAssignmentOffer
 from submissions.models.communication import EditorialCommunication
 from submissions.models.iThenticate_report import iThenticateReport
+from submissions.plagiarism import update_ithenticate_report_score
 from submissions.tasks import request_iThenticate_report
 
 from ..constants import (
     ED_COMM_CHOICES,
     EDITORIAL_DECISION_CHOICES,
     STATUS_PROCESSED,
-    STATUS_RECEIVED,
     STATUS_VETTED,
     STATUS_DRAFT,
     STATUS_SENT,
@@ -3840,7 +3840,7 @@ class PlagiarismReportPDFView(
             raise Http404
 
         url = submission.iThenticate_plagiarism_report.get_report_url(
-            self.request.user.contributor.profile.id
+            self.request.user.contributor
         )
 
         if not url:
@@ -4137,9 +4137,7 @@ class iThenticateWebhookView(View):
         report = iThenticateReport.objects.get(
             to_submission__preprint__identifier_w_vn_nr=preprint_identifier
         )
-        report.report_raw_data |= data
-        report.status = STATUS_RECEIVED
-        report.save()
+        update_ithenticate_report_score(report, report_data=data, completed=True)
 
 class HXRefereeIndicationFormSetView(HXFormSetView):
     form_class = RefereeIndicationForm

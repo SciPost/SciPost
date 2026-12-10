@@ -2,15 +2,23 @@ __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
 from difflib import SequenceMatcher
+import logging
 
-from django.utils import timezone
 from journals.models import Publication
+from profiles.models import Profile
 from requests import HTTPError
 from SciPost_v1.celery import app
-from profiles.models import Profile
-from submissions.constants import STATUS_FAILED_UPLOAD, STATUS_REQUESTED, STATUS_SENT
-from submissions.models import Submission, iThenticateReport
-from .plagiarism import SciPostiThenticateService
+
+from submissions.models import Submission
+
+from .plagiarism import (
+    SciPostiThenticateService,
+    create_ithenticate_submission,
+    request_ithenticate_report,
+    submit_ithenticate_content,
+)
+
+logger = logging.getLogger("scipost.integrations.iThenticate")
 
 
 @app.task(autoretry_for=(HTTPError,), retry_backoff=True)
@@ -20,70 +28,25 @@ def create_iThenticate_submission(
 ):
     """Create a new iThenticate submission for a SciPost Submission."""
     profile = Profile.objects.get(contributor__dbuser__id=submitter_user_id)
-
-    # Create the iThenticate submission for the Submission
     service = SciPostiThenticateService()
     submission = Submission.objects.get(id=scipost_submission_id)
-
-    tca_sub = service.tca_submission_from_submission(submission)
-    tca_sub.submitter = service.tca_user_from_profile(profile)
-    if tca_sub.group:
-        tca_sub.group.update()
-    tca_sub.create()
-
-    # Store the iThenticate submission ID in a preliminary iThenticateReport object
-    raw_sub_info = tca_sub.get()
-    report_data = {
-        "created_time": tca_sub.created_time,
-        "submission_raw_data": raw_sub_info,
-    }
-    report, __ = iThenticateReport.objects.update_or_create(
-        to_submission=submission,
-        defaults=report_data,
-        create_defaults=report_data | {"sub_id": tca_sub.id},
-    )
-
-    # Upload the Submission document to iThenticate
-    document_bytes = submission.preprint.get_document()
-    document_filename = submission.title + ".pdf"
-    try:
-        tca_sub.upload_document(document_bytes, document_filename)
-        report.status = STATUS_SENT
-        report.uploaded_time = timezone.now()
-        report.save()
-    except HTTPError as e:
-        report.status = STATUS_FAILED_UPLOAD
-        report.save()
-        raise e
+    report = create_ithenticate_submission(submission, profile, service)
+    submit_ithenticate_content(report, service)
 
 
 @app.task(autoretry_for=(HTTPError,), retry_backoff=True)
 def request_iThenticate_report(scipost_submission_id: int):
     """Request a plagiarism report from iThenticate for a SciPost Submission."""
     service = SciPostiThenticateService()
-
     submission = Submission.objects.get(id=scipost_submission_id)
     try:
-        report = submission.iThenticate_plagiarism_report
-    except iThenticateReport.DoesNotExist:
-        raise ValueError(
-            f"No iThenticateReport found for Submission ID {scipost_submission_id}"
+        request_ithenticate_report(submission.iThenticate_plagiarism_report, service)
+    except HTTPError:
+        logger.exception(
+            "iThenticate report request failed",
+            extra={"submission_id": scipost_submission_id},
         )
-
-    # Request the report from iThenticate
-    tca_report = report.tca_report
-    tca_report.set_client(service.client)
-    tca_report.generate(
-        params={
-            "generation_settings": {
-                "search_repositories": [sr.value for sr in service.search_repositories]
-            }
-        }
-    )
-
-    report.requested_time = timezone.now()
-    report.status = STATUS_REQUESTED
-    report.save()
+        raise
 
 
 @app.task(bind=True)
