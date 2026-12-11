@@ -1,72 +1,68 @@
 """Default Django settings for SciPost project."""
 
-import os
 from pathlib import Path
 from typing import Any
 
 import django_stubs_ext
 from decouple import config
 from django.contrib.messages import constants as message_constants
-from django.core.exceptions import ImproperlyConfigured
 from django.utils.translation import gettext_lazy as _
 
 # Enable Django-type's stub subscripting of models
 django_stubs_ext.monkeypatch()
 
+
+def config_path(path: str, default: Any = None) -> Path:
+    return config(path, default=default, cast=Path)
+
+
 # ==== Project-wide directories ====
-SETTINGS_ROOT = Path(__file__).resolve().parent  # SciPost_v1 (base.py -> settings)
-DJANGO_ROOT = SETTINGS_ROOT.parent.parent  # scipost_django
-WEBAPP_ROOT = DJANGO_ROOT.parent  # SciPostWebApp
+CURRENT_DIR = Path(__file__).resolve().parent
+SETTINGS_ROOT = config_path("SETTINGS_ROOT", CURRENT_DIR)  # SciPost_v1
+DJANGO_ROOT = config_path("DJANGO_ROOT", SETTINGS_ROOT.parent.parent)  # scipost_django
+WEBAPP_ROOT = config_path("WEBAPP_ROOT", DJANGO_ROOT.parent)  # SciPostWebApp
 
 # === Files, media, static ===
-FILES_ROOT = WEBAPP_ROOT / "local_files"
-LOGS_ROOT = FILES_ROOT / "logs"
+FILES_ROOT = config_path("FILES_ROOT", WEBAPP_ROOT / "local_files")
+LOGS_ROOT = config_path("LOGS_ROOT", FILES_ROOT / "logs")
 
 ## Static files (CSS, JavaScript, Images)
-STATIC_ROOT = FILES_ROOT / "static"
+STATIC_ROOT = config_path("STATIC_ROOT", FILES_ROOT / "static")
 STATIC_URL = "/static/"
 STATICFILES_DIRS = (WEBAPP_ROOT / "static_bundles",)
 
 ## Media files (user-uploaded content)
-MEDIA_ROOT = FILES_ROOT / "media"
+MEDIA_ROOT = config_path("MEDIA_ROOT", FILES_ROOT / "media")
 MEDIA_URL = "/media/"
 
 ## Secure files (user-uploaded content that is not publicly accessible)
-SECURE_ROOT = FILES_ROOT / "secure"
-MEDIA_ROOT_SECURE = SECURE_ROOT / "media"
+SECURE_ROOT = config_path("SECURE_ROOT", FILES_ROOT / "secure")
+MEDIA_ROOT_SECURE = config_path("MEDIA_ROOT_SECURE", SECURE_ROOT / "media")
 MEDIA_URL_SECURE = "/files/secure/"
 ### For use in API mail
-APIMAIL_MEDIA_ROOT_SECURE = SECURE_ROOT / "apimail"
+APIMAIL_MEDIA_ROOT_SECURE = config_path(
+    "APIMAIL_MEDIA_ROOT_SECURE", SECURE_ROOT / "apimail"
+)
 APIMAIL_MEDIA_URL_SECURE = "/apimail/files/secure/"
-
-
-def get_secret(setting: str, default: Any = None) -> Any:
-    """Get the secret variable or return explicit exception."""
-    try:
-        return os.environ[setting]
-    except KeyError:
-        if default is not None:
-            return default
-        raise ImproperlyConfigured(f"Set the {setting} environment variable")
-
 
 # === General Django settings ===
 DEBUG = False
 
-SECRET_KEY = get_secret("SECRET_KEY")
+SECRET_KEY = config("SECRET_KEY")
 ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 
 DEFAULT_AUTO_FIELD = "django.db.models.AutoField"
 
-MAX_UPLOAD_SIZE = "2097152"  # Default max attachment size in Bytes; 2MB
+# Default max attachment size in Bytes; 2MB
+MAX_UPLOAD_SIZE = config("MAX_UPLOAD_SIZE", default=2097152, cast=int)
 
 # === Infrastructure ===
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": get_secret("DB_NAME"),
-        "USER": get_secret("DB_USER"),
-        "PASSWORD": get_secret("DB_PWD"),
+        "NAME": config("DB_NAME"),
+        "USER": config("DB_USER"),
+        "PASSWORD": config("DB_PWD"),
         "HOST": "127.0.0.1",
         "PORT": "5432",
     }
@@ -379,79 +375,75 @@ REST_FRAMEWORK = {
 
 # === Integration with external services ===
 ## iThenticate
-ITHENTICATE_USERNAME = get_secret(
-    "ITHENTICATE_USERNAME", default="test_ithenticate_username"
-)
-ITHENTICATE_PASSWORD = get_secret(
-    "ITHENTICATE_PASSWORD", default="test_ithenticate_password"
-)
+ITHENTICATE_USERNAME = config("ITHENTICATE_USERNAME", default="")
+ITHENTICATE_PASSWORD = config("ITHENTICATE_PASSWORD", default="")
 
 ## Crossref
 CROSSREF_DEBUG = True
-CROSSREF_LOGIN_ID = get_secret("CROSSREF_LOGIN_ID")
-CROSSREF_LOGIN_PASSWORD = get_secret("CROSSREF_LOGIN_PASSWORD")
-CROSSREF_DEPOSIT_EMAIL = get_secret(
-    "CROSSREF_DEPOSIT_EMAIL", default="edadmin@scipost.org"
-)
+CROSSREF_LOGIN_ID = config("CROSSREF_LOGIN_ID", default="")
+CROSSREF_LOGIN_PASSWORD = config("CROSSREF_LOGIN_PASSWORD", default="")
+CROSSREF_DEPOSIT_EMAIL = config("CROSSREF_DEPOSIT_EMAIL", default="edadmin@scipost.org")
 CROSSREF_SCHEMA_FILE = "crossref/schemas/crossref5.5.0.xsd"
 
 ## CLOCKSS
-CLOCKSS_FTP_HOST = get_secret("CLOCKSS_FTP_HOST", default="ftp.clockss.org")
-CLOCKSS_FTP_USER = get_secret("CLOCKSS_FTP_USER", default="")
-CLOCKSS_FTP_PASSWORD = get_secret("CLOCKSS_FTP_PASSWORD", default="")
+CLOCKSS_FTP_HOST = config("CLOCKSS_FTP_HOST", default="ftp.clockss.org")
+CLOCKSS_FTP_USER = config("CLOCKSS_FTP_USER", default="")
+CLOCKSS_FTP_PASSWORD = config("CLOCKSS_FTP_PASSWORD", default="")
 
 ## Arxiv
-PREPRINT_SERVER_CAPTCHA_AUTH = get_secret("PREPRINT_SERVER_CAPTCHA_AUTH", default="")
+PREPRINT_SERVER_CAPTCHA_AUTH = config("PREPRINT_SERVER_CAPTCHA_AUTH", default="")
 
 ## Google reCaptcha
 ## with Google's global (public test) keys
 ## https://developers.google.com/recaptcha/docs/faq#id-like-to-run-automated-tests-with-recaptcha-v2-what-should-i-do
-RECAPTCHA_PUBLIC_KEY = get_secret(
+RECAPTCHA_PUBLIC_KEY = config(
     "GOOGLE_RECAPTCHA_PUBLIC_KEY",
     default="6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
 )
-RECAPTCHA_PRIVATE_KEY = get_secret(
+RECAPTCHA_PRIVATE_KEY = config(
     "GOOGLE_RECAPTCHA_PRIVATE_KEY",
     default="6LeIxAcTAAAAAGG-vFI1TnRWxMZNFuojJ4WifJWe",
 )
 
 ## DOAJ
-DOAJ_API_KEY = get_secret("DOAJ_API_KEY", "")
+DOAJ_API_KEY = config("DOAJ_API_KEY", "")
 
 ## Celery scheduled tasks
-CELERY_BROKER_URL = get_secret("CELERY_BROKER_URL")
+CELERY_BROKER_URL = config("CELERY_BROKER_URL")
 CELERY_RESULT_BACKEND = "django-db"
 CELERY_RESULT_EXTENDED = True
 CELERY_IMPORTS = ("submissions.tasks", "ethics.tasks")
 
 ## Mailchimp
-MAILCHIMP_DATABASE_CODE = get_secret("MAILCHIMP_DATABASE_CODE", default="us6")
-MAILCHIMP_API_USER = get_secret("MAILCHIMP_API_USER", default="test_API-user")
-MAILCHIMP_API_KEY = get_secret("MAILCHIMP_API_KEY", default="test_API-key")
+MAILCHIMP_DATABASE_CODE = config("MAILCHIMP_DATABASE_CODE", default="us6")
+MAILCHIMP_API_USER = config("MAILCHIMP_API_USER", default="")
+MAILCHIMP_API_KEY = config("MAILCHIMP_API_KEY", default="")
 
 ## Mailgun
-MAILGUN_API_KEY = get_secret("MAILGUN_API_KEY", default="")
+MAILGUN_API_KEY = config("MAILGUN_API_KEY", default="")
 MAILGUN_STORED_MESSAGES_RETENTION_DAYS = 3
 
 ## Have I Been Pwned
-HAVE_I_BEEN_PWNED_TOKEN = get_secret("HAVE_I_BEEN_PWNED_TOKEN")
-HAVE_I_BEEN_PWNED_API_KEY = get_secret("HAVE_I_BEEN_PWNED_API_KEY")
+HAVE_I_BEEN_PWNED_TOKEN = config("HAVE_I_BEEN_PWNED_TOKEN", default="")
+HAVE_I_BEEN_PWNED_API_KEY = config("HAVE_I_BEEN_PWNED_API_KEY", default="")
 
 ## GitLab
 GITLAB_ROOT = "SciPost"
 GITLAB_URL = "git.scipost.org"
-GITLAB_KEY = get_secret("GITLAB_KEY")
+GITLAB_KEY = config("GITLAB_KEY", default="")
 
 ## ORCID
-ORCID_CLIENT_ID = get_secret("ORCID_CLIENT_ID")
-ORCID_CLIENT_SECRET = get_secret("ORCID_CLIENT_SECRET")
+ORCID_CLIENT_ID = config("ORCID_CLIENT_ID", default="")
+ORCID_CLIENT_SECRET = config("ORCID_CLIENT_SECRET", default="")
 
 ## SLACK
-SLACK_WEBHOOK_URL_MAILGUN_ALERTS = get_secret("SLACK_WEBHOOK_URL_MAILGUN_ALERTS")
+SLACK_WEBHOOK_URL_MAILGUN_ALERTS = config(
+    "SLACK_WEBHOOK_URL_MAILGUN_ALERTS", default=""
+)
 
 ## Discourse
 DISCOURSE_BASE_URL = "https://disc.scipost.org"
-DISCOURSE_SSO_SECRET = get_secret("DISCOURSE_SSO_SECRET")
+DISCOURSE_SSO_SECRET = config("DISCOURSE_SSO_SECRET", default="")
 
 # === Authentication settings ===
 LOGIN_URL = "/login/"

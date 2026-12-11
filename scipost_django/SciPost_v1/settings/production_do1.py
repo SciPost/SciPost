@@ -64,20 +64,19 @@ CSRF_TRUSTED_ORIGINS = [
     f"https://*.{DOMAIN_NAME}",
 ]
 
-CSP_REPORT_URI = get_secret("CSP_SENTRY")
+CSP_REPORT_URI = config("CSP_SENTRY")
 CSP_REPORT_ONLY = False
 
 # === Django Extensions ===
 ## Email
 EMAIL_BACKEND = "mails.backends.filebased.ModelEmailBackend"
-EMAIL_BACKEND_ORIGINAL = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = get_secret("EMAIL_HOST")
-EMAIL_HOST_USER = get_secret("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = get_secret("EMAIL_HOST_PASSWORD")
+EMAIL_HOST = config("EMAIL_HOST")
+EMAIL_HOST_USER = config("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
 EMAIL_PORT = 587
 
 DEFAULT_FROM_EMAIL = "admin@scipost.org"
-SERVER_EMAIL = get_secret("SERVER_EMAIL")
+SERVER_EMAIL = config("SERVER_EMAIL")
 
 ## Webpack handling the static bundles
 WEBPACK_LOADER = {
@@ -87,7 +86,7 @@ WEBPACK_LOADER = {
         "STATS_FILE": WEBAPP_ROOT / "webpack-stats.json",
         "POLL_INTERVAL": 0.1,
         "TIMEOUT": None,
-        "IGNORE": [".+\.hot-update.js", ".+\.map"],
+        "IGNORE": [r".+\.hot-update.js", r".+\.map"],
     }
 }
 
@@ -155,7 +154,7 @@ def traces_sampler(sampling_context):
 
 # Sentry
 sentry_sdk.init(
-    dsn=get_secret("SENTRY_DSN"),
+    dsn=config("SENTRY_DSN"),
     integrations=[DjangoIntegration(), CeleryIntegration()],
     enable_tracing=True,
     traces_sampler=traces_sampler,
