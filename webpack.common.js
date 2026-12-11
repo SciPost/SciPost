@@ -2,7 +2,6 @@ var webpack = require('webpack');
 const path = require('node:path');
 var BundleTracker = require('webpack-bundle-tracker');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
-const { VueLoaderPlugin } = require('vue-loader')
 var path_bundles = __dirname + '/static_bundles/bundles';
 const jquery = path.resolve(__dirname, 'scipost_django/scipost/static/scipost/assets/js/jquery.js');
 const jqueryUmd = require.resolve('jquery');
@@ -27,7 +26,7 @@ module.exports = {
         ],
         apimail: [
             "./scipost_django/scipost/static/scipost/assets/js/base.js",
-                    ],
+        ],
         mermaid: [
             "./scipost_django/scipost/static/scipost/assets/js/activate_mermaid.js",
         ],
@@ -40,7 +39,7 @@ module.exports = {
             "./scipost_django/scipost/static/scipost/assets/js/scripts.js",
             "./scipost_django/scipost/static/scipost/assets/js/base.js",
         ],
-            },
+    },
     output: {
         path: path_bundles,
         publicPath: '/static/bundles/',
@@ -87,10 +86,6 @@ module.exports = {
                     'sass-loader'
                 ],
             },
-            {
-                test: /\.vue$/,
-                loader: 'vue-loader'
-            },
             // {
             // 	test: /\.js$/,
             // 	loader: 'babel-loader'
@@ -123,14 +118,9 @@ module.exports = {
         }),
         new CleanWebpackPlugin(),
         new webpack.optimize.AggressiveMergingPlugin(),
-        new VueLoaderPlugin()
     ],
     resolve: {
         alias: {
-            // If using the runtime only build
-            'vue$': 'vue/dist/vue.runtime.esm.js',
-            // Or if using full build of Vue (runtime + compiler) # NOT GOOD WITH CSP
-            // 'vue$': 'vue/dist/vue.esm.js'
             'jquery$': jquery,
             'jquery-umd$': jqueryUmd,
         }
