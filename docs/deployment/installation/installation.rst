@@ -80,10 +80,10 @@ Now install dependencies::
 Frontend dependencies
 *********************
 
-`NPM <https://www.npmjs.com/>`__ (version 5.x; tested on v5.3.0) will
-take care of frontend dependencies. To install all packages, run::
+Use Node.js 22.12.0 or later with its bundled npm to install the frontend
+dependencies from the lockfile::
 
-   (scipostenv) $ npm install
+   (scipostenv) $ npm ci
 
 
 ********

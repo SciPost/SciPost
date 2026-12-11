@@ -2,11 +2,13 @@
 
 import './../css/style.scss'
 //import { Button, Navbar, Table } from 'bootstrap';
+import 'jquery'
 import 'bootstrap'
 
-// import 'htmx.org'
-var htmx = require('htmx.org');
+import htmx from 'htmx.org/dist/htmx.esm.js';
 window.htmx = htmx; // Make htmx available globally
+htmx.config.scrollBehavior = 'smooth';
+htmx.config.methodsThatUseUrlParams = ['get'];
 
 // To prevent all tabs from being updated if acad_field or specialty are changed,
 // tweak the HTMX request by letting through only the one(s) of the active portal tab:
