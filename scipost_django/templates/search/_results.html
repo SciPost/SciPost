@@ -1,0 +1,49 @@
+{% url "scipost:search_fragment" panel.tab as fragment_url %}
+<div id="search-results-{{ panel.tab }}" data-search-results>
+  {% if panel.error %}
+    <p class="alert alert-warning" role="alert">{{ panel.error }}</p>
+  {% else %}
+    {{ panel.highlights|json_script }}
+    <p class="mb-2" role="status">{{ panel.page.paginator.count }} result{{ panel.page.paginator.count|pluralize }}</p>
+    {% if panel.page.paginator.num_pages > 1 %}
+      <nav aria-label="Search results pages">
+        <ul class="pagination flex-wrap">
+          {% for number in panel.page_links %}
+            <li class="page-item{% if number == panel.page.number %} active{% elif number == panel.page.paginator.ELLIPSIS %} disabled{% endif %}">
+              {% if number == panel.page.number %}
+                <span class="page-link" aria-current="page">{{ number }}</span>
+              {% elif number == panel.page.paginator.ELLIPSIS %}
+                <span class="page-link">{{ number }}</span>
+              {% else %}
+                <button class="page-link" type="submit" name="page" value="{{ number }}"
+                        hx-get="{{ fragment_url }}" hx-target="#search-results-{{ panel.tab }}"
+                        hx-vals='{"part":"results","page":"{{ number }}"}'>{{ number }}</button>
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      </nav>
+    {% endif %}
+    <ul class="list-group">
+      {% for result in panel.page %}
+        <li class="list-group-item">
+          <a href="{{ result.get_absolute_url }}" target="_blank" rel="noopener nofollow" data-search-text>{{ result.title }}</a>
+          <div data-search-text>{{ result.author_list }}</div>
+          <div>
+            {% if panel.tab == "publication" %}
+              <strong>{{ result.doi_label }}</strong> · <em>Published on {{ result.publication_date|date:"Y-m-d" }}</em>
+            {% else %}
+              <strong>{{ result.preprint.identifier_w_vn_nr }}</strong> · <em>Submitted on {{ result.submission_date_ymd }} (this version)</em>
+            {% endif %}
+          </div>
+          <details>
+            <summary>Abstract</summary>
+            <div class="mt-1" data-search-text>{{ result.abstract }}</div>
+          </details>
+        </li>
+      {% empty %}
+        <li class="list-group-item">No results found.</li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+</div>

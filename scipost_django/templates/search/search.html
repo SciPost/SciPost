@@ -1,38 +1,62 @@
-{% extends 'scipost/base.html' %}
+{% extends "scipost/base.html" %}
+{% load static %}
 
-{% load bootstrap %}
-{% load render_bundle from webpack_loader %}
-
-{% block headsup %}
-  {% render_bundle 'vue' 'css' %}
-{% endblock %}
-
-{% block meta_description %}{{ block.super }} Search{% endblock meta_description %}
-{% block pagetitle %} search
-{% endblock pagetitle %}
+{% block meta_description %}{{ block.super }} Search{% endblock %}
+{% block pagetitle %} Search{% endblock %}
 
 {% block breadcrumb %}
-  <nav class="breadcrumb-container">
+  <nav class="breadcrumb-container" aria-label="Breadcrumb">
     <div class="container">
       <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'scipost:index' %}" >Home</a></li>
-        <li class="breadcrumb-item active" aria-current="page">Search</span>
+        <li class="breadcrumb-item"><a href="{% url 'scipost:index' %}">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Search</li>
       </ol>
     </div>
   </nav>
 {% endblock %}
 
 {% block content %}
+  {% include "search/_tips.html" %}
 
-  <div class="row mb-4">
-    <div id="search">
-      <search></search>
-    </div>
+  <ul class="nav nav-pills nav-justified flex-column flex-sm-row mb-3" role="tablist">
+    {% for panel in panels %}
+      <li class="nav-item" role="presentation">
+        <button id="search-tab-{{ panel.tab }}" class="nav-link{% if panel.tab == active_tab %} active{% endif %}"
+                data-bs-toggle="pill" data-bs-target="#search-pane-{{ panel.tab }}"
+                type="button" role="tab" aria-controls="search-pane-{{ panel.tab }}"
+                aria-selected="{% if panel.tab == active_tab %}true{% else %}false{% endif %}">
+          {{ panel.label }}
+        </button>
+      </li>
+    {% endfor %}
+    {% if perms.scipost.can_manage_subsidies %}
+      <li class="nav-item" role="presentation">
+        <button id="search-tab-subsidies" class="nav-link" data-bs-toggle="pill" data-bs-target="#search-pane-subsidies"
+                type="button" role="tab" aria-controls="search-pane-subsidies" aria-selected="false">
+          Subsidies (FinAdmin)
+        </button>
+      </li>
+    {% endif %}
+  </ul>
+
+  <div class="tab-content">
+    {% for panel in panels %}
+      <section id="search-pane-{{ panel.tab }}" class="tab-pane{% if panel.tab == active_tab %} show active{% endif %}"
+               role="tabpanel" aria-labelledby="search-tab-{{ panel.tab }}">
+        {% include "search/_panel.html" with panel=panel only %}
+      </section>
+    {% endfor %}
+    {% if perms.scipost.can_manage_subsidies %}
+      <section id="search-pane-subsidies" class="tab-pane" role="tabpanel" aria-labelledby="search-tab-subsidies">
+        <div hx-get="{% url 'scipost:search_subsidies' %}?q={{ request.GET.q|default_if_none:''|urlencode:'' }}"
+             hx-trigger="intersect once">
+          <a href="{% url 'finances:subsidies' %}">Open subsidy search</a>
+        </div>
+      </section>
+    {% endif %}
   </div>
-
-{% endblock content %}
+{% endblock %}
 
 {% block footer_script %}
-  {{ request.GET.q|json_script:"json_q" }} <!-- Feed query into search component -->
-  {% render_bundle 'vue' 'js' %}
-{% endblock footer_script %}
+  <script nonce="{{ request.csp_nonce }}" src="{% static 'scipost/assets/js/search.js' %}" defer></script>
+{% endblock %}
