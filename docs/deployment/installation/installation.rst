@@ -207,6 +207,10 @@ variables available by default can be found
 All modules are configured in the ``.bootstraprc`` file. All modules are
 disabled by default.
 
+SciPost's ``$scipost-page-bg`` sets the gray page backdrop in light mode.
+Cards and form controls use Bootstrap's shared ``--bs-body-bg`` variable
+so their backgrounds follow the active color mode.
+
 
 *************
 Static assets
