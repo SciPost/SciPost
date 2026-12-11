@@ -41,10 +41,7 @@ module.exports = {
             "./scipost_django/scipost/static/scipost/assets/js/scripts.js",
             "./scipost_django/scipost/static/scipost/assets/js/base.js",
         ],
-        vue: [
-            "./scipost_vue/search.js",
-        ],
-    },
+            },
     output: {
         path: path_bundles,
         publicPath: '/static/bundles/',

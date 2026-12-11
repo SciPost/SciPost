@@ -54,7 +54,6 @@ class PublicationPublicAPIViewSet(
     ]
 
 
-# For Vue-based search
 class PublicationPublicSearchAPIViewSet(
     FilteringOptionsActionMixin, ExtraFilteredReadOnlyModelViewSet
 ):
