@@ -4057,11 +4057,25 @@ class iThenticateWebhookView(View):
             )
             return HttpResponseBadRequest("Invalid JSON payload as request body")
 
-        preprint_identifier = (
-            request_data.get("metadata", {})
-            .get("custom", {})
-            .get("preprint_identifier")
-        )
+        custom_metadata_str = request_data.get("metadata", {}).get("custom", "{}")
+        try:
+            custom_metadata = json.loads(custom_metadata_str)
+        except json.JSONDecodeError:
+            self.logger.exception(
+                "Invalid JSON in custom metadata of iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest("Invalid JSON in custom metadata")
+
+        preprint_identifier = custom_metadata.get("preprint_identifier", "")
+        if not preprint_identifier:
+            self.logger.warning(
+                "Missing preprint_identifier in custom metadata of iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest(
+                "Missing preprint_identifier in custom metadata"
+            )
         logger_extras.update({"preprint_identifier": preprint_identifier})
 
         match event_type:
