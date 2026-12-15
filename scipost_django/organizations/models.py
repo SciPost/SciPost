@@ -800,7 +800,7 @@ class Organization(models.Model):
 
         return balance_info
 
-    def get_sponsorship_email_content(self):
+    def get_sponsorship_email_content(self, target_year: int | None = None):
         """
         Renders the content of a renewal email for this Organization, based on its subsidy status and history.
         """
@@ -833,18 +833,21 @@ class Organization(models.Model):
         tiers = list(filter(lambda x: x.get("rounded_amount", 0) >= 1000, tiers))
         tiers.sort(key=lambda x: x.get("rounded_amount", 0))
 
+        if target_year is None:
+            target_year = timezone.now().year
+
         sponsorship_years = sorted({s["year"] for s in self.sponsorships})
         latest_subsidy_year = sponsorship_years[-1] if sponsorship_years else 0
-        year = timezone.now().year
 
         try:
             context = {
+                "target_year": target_year,
                 "org": self,
                 "org_name_prose": self.name_prose,
                 "sponsored_in_past": self.has_any_subsidy,
                 "years_of_sponsorship": len(sponsorship_years),
-                "latest_subsidy_nearing_expiration": latest_subsidy_year == year,
-                "latest_subsidy_expired": latest_subsidy_year < year,
+                "latest_subsidy_nearing_expiration": latest_subsidy_year == target_year,
+                "latest_subsidy_expired": latest_subsidy_year < target_year,
                 "number_of_papers": self.cf_nr_associated_publications,
                 "number_of_authors": self.nr_authors,
                 "number_of_profiles_affiliated": self.nr_affiliated,

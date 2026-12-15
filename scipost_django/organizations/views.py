@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import UserPassesTestMixin
 from django.core.exceptions import PermissionDenied
-from django.http import HttpResponse
+from django.http import HttpRequest, HttpResponse
 from django.db.models.functions import Lower
 from django.template.response import TemplateResponse
 from django.urls import reverse_lazy
@@ -31,6 +31,7 @@ from common.utils.attachments import AttachableQuerySet, RelatedAttachment
 from common.views import SearchView
 from finances.models.subsidy import Subsidy
 from journals.models.publication import Publication, PublicationAuthorsTable
+from organizations.managers import OrganizationQuerySet
 from profiles.models import Profile, ProfileEmail
 from submissions.models.submission import SubmissionAuthorProfile
 
@@ -390,25 +391,33 @@ def _hx_export_associated_profile_emails(request, pk):
     )
 
 @permission_required_htmx("scipost.can_manage_organizations")
-def _hx_sponsorship_renewal_details(request, pk):
+def _hx_sponsorship_renewal_details(request: HttpRequest, pk):
     """
     Return the sponsorship renewal details for an organization.
     """
     from itertools import groupby
 
-    organizations = Organization.objects.all()
-    nap_actual, nap_proj = organizations.get_balance_value_projection("nap")
-    _, uncomp_expend_proj = organizations.get_balance_value_projection("uncompensated")
+    # Get date from request GET parameters, default to today
+    try:
+        date_str = request.GET.get("renewal_date", "")
+        date = timezone.datetime.strptime(date_str, "%Y-%m-%d").date()
+    except (ValueError, TypeError):
+        date = timezone.now().date()
+
+    value_projection = OrganizationQuerySet.get_balance_value_projection
+    F_nap_actual, F_nap_proj = value_projection("nap", date)
+    _, F_uncomp_expend_proj = value_projection("uncompensated", date)
 
     # Annotate the organization with the necessary fields for sponsorship renewal details
     organization: Organization = get_object_or_404(
-        organizations.annotate(
-            nap_this_year_actual=nap_actual,
-            nap_this_year_projected=nap_proj,
-            nap_this_year_projection_delta=nap_proj - nap_actual,
-            uncomp_expend_this_year_projected=uncomp_expend_proj,
+        Organization.objects.all()
+        .annotate(
+            nap_this_year_actual=F_nap_actual,
+            nap_this_year_projected=F_nap_proj,
+            nap_this_year_projection_delta=F_nap_proj - F_nap_actual,
+            uncomp_expend_this_year_projected=F_uncomp_expend_proj,
         )
-        .annot_nr_authors()
+        .annot_nr_authors()  # type: ignore
         .annot_nr_affiliated()
         .annot_nr_fellows()
         .annot_has_any_subsidy()
@@ -416,7 +425,7 @@ def _hx_sponsorship_renewal_details(request, pk):
         .annot_sum_uncompensated_pubfracs_fraction()
         .annot_sum_uncompensated_pubfracs_value()
         .annot_sponsorships()
-        .annot_sponsorship_tiers(),
+        .annot_sponsorship_tiers(date),
         pk=pk,
     )
 
@@ -440,6 +449,9 @@ def _hx_sponsorship_renewal_details(request, pk):
         {
             "organization": organization,
             "sponsorships": sponsorships,
+            "sponsorship_email_content": organization.get_sponsorship_email_content(
+                date.year
+            ),
             "sponsorship_tiers": tiers,
         },
     )

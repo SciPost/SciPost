@@ -390,15 +390,36 @@ class OrganizationQuerySet(models.QuerySet):
         return Coalesce(Cast(F(path), output_field=output_field), Value(0.0))
 
     @staticmethod
-    def get_balance_value_projection(key: str, type: type[float | int] = float):
+    def get_balance_value_projection(
+        key: str,
+        date: datetime.date | None = None,
+        type: type[float | int] = float,
+    ):
         """
-        Calculate an estimate for the projected value of a metric in the cf_balance_info JSON field, based on the current year's data.
+        Calculate an estimate for the projected value of a metric in the cf_balance_info JSON field.
+        Defaulting to today if not provided, the projection is:
+        - Equal to the actual value, if the date is in the past
+        - Proportional to the fraction of the year that has passed, if the date is in the current year
+        - Equal to the latest year with data, if the date is in the future
         Returns a tuple of (actual, projected).
         """
         today = timezone.now().date().timetuple()
-        actual = OrganizationQuerySet.get_balance_value(key, today.tm_year, type)
-        days_in_year = 366 if calendar.isleap(today.tm_year) else 365
-        projected = actual / today.tm_yday * days_in_year
+        if date is None:
+            day = today
+        else:
+            day = date.timetuple()
+
+        actual = OrganizationQuerySet.get_balance_value(key, day.tm_year, type)
+        if day.tm_year < today.tm_year:  # Past
+            projected = actual
+        elif day.tm_year > today.tm_year:  # Future
+            latest_year_actual = OrganizationQuerySet.get_balance_value(
+                key, today.tm_year - 1, type
+            )
+            projected = latest_year_actual
+        else:  # Current year
+            days_in_year = 366 if calendar.isleap(day.tm_year) else 365
+            projected = actual / day.tm_yday * days_in_year
 
         if type is int:
             actual = Cast(Round(actual), output_field=IntegerField())
@@ -406,7 +427,7 @@ class OrganizationQuerySet(models.QuerySet):
 
         return actual, projected
 
-    def annot_sponsorship_tiers(self):
+    def annot_sponsorship_tiers(self, date: datetime.date | None = None):
         """
         Annotate with sponsorship stats and tiers.
         """
@@ -416,14 +437,14 @@ class OrganizationQuerySet(models.QuerySet):
         # Subsidy Income == sum of subsidies (amount)
         subsidy_income = self.get_balance_value("subsidy_income")
         subsidy_income_this_year, _ = self.get_balance_value_projection(
-            "subsidy_income"
+            "subsidy_income", date
         )
         subsidy_income_past = subsidy_income - subsidy_income_this_year
 
         # Expenditures == sum of pubfracs (cf_value)
         uncompensated = self.get_balance_value("uncompensated")
         uncompensated_this_year, uncompensated_proj = self.get_balance_value_projection(
-            "uncompensated"
+            "uncompensated", date
         )
         uncompensated_past = uncompensated - uncompensated_this_year
 
@@ -431,7 +452,7 @@ class OrganizationQuerySet(models.QuerySet):
         # This is also called an "Associated Expenditure" in the cf_balance_info JSON field.
         whole_cost = self.get_balance_value("associated_expenditures")
         whole_cost_this_year, whole_cost_proj = self.get_balance_value_projection(
-            "associated_expenditures"
+            "associated_expenditures", date
         )
         whole_cost_past = whole_cost - whole_cost_this_year
 

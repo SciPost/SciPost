@@ -33,7 +33,7 @@
     pledging
   {% endif %}
 
-  its support in {% now "Y" %}.
+  its support in {{ target_year }}.
 </p>
 
 {% if number_of_profiles_affiliated %}
@@ -67,7 +67,7 @@
     if you would consider supporting us in
   {% endif %}
 
-  {% now "Y" %}, in recognition of the value and scale of the services we have delivered to your scientists in the past and can deliver in the future.
+  {{ target_year }}, in recognition of the value and scale of the services we have delivered to your scientists in the past and can deliver in the future.
 
   The amount of your contribution is of course voluntary, but we can hereby provide you with 
   {% if number_of_authors or number_of_papers_in_year_projected or number_of_papers_uncompensated %}
@@ -99,10 +99,17 @@
 
       {% if number_of_papers_in_year_projected %}
         <li>
-          In {% now "Y" %}, your researchers
+          In {{ target_year }}, your researchers
 
           {% if number_of_papers_in_year_projection_delta %}
-            are expected to be involved in a total of {{ number_of_papers_in_year_actual }} (already published) + ~{{ number_of_papers_in_year_projection_delta }} (projected) = {{ number_of_papers_in_year_projected }}
+            are expected to be involved in a total of 
+            {% if number_of_papers_in_year_actual > 0 %}
+              {{ number_of_papers_in_year_actual }} (already published) +
+            {% endif %}
+            ~{{ number_of_papers_in_year_projection_delta }} (projected) 
+            {% if number_of_papers_in_year_actual > 0 %}
+              = {{ number_of_papers_in_year_projected }}
+            {% endif %}
           {% else %}
             were involved in a total of {{ number_of_papers_in_year_actual }}
           {% endif %}
@@ -131,7 +138,7 @@
 </p>
 
 <p>
-  We propose the following tier{{ sponsorship_tiers|pluralize }} of sponsorship for {% now "Y" %}:
+  We propose the following tier{{ sponsorship_tiers|pluralize }} of sponsorship for {{ target_year }}:
   <ul>
 
     {% for tier in sponsorship_tiers %}
