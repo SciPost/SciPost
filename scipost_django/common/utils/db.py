@@ -15,6 +15,9 @@ class GetElement(Func):
     template = "(%(expressions)s)[%(index)s]"
     function = ""
 
+class RegexpMatch(Func):
+    function = "regexp_match"
+    template = "%(function)s(%(expressions)s, '%(pattern)s')"
 
 class CountChars(Func):
     """Trick as defined in https://stackoverflow.com/a/36376548, simplified for single char."""

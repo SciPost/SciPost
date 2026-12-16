@@ -7,6 +7,7 @@ from django.db.models import (
     F,
     Q,
     BooleanField,
+    CharField,
     DateTimeField,
     Exists,
     IntegerField,
@@ -27,8 +28,10 @@ from django.db.models.functions import (
 )
 from django.urls import reverse_lazy
 from django.utils import timezone
+from common.utils.db import GetElement, RegexpMatch
 from finances.constants import SUBSIDY_RECEIVED, SUBSIDY_WITHDRAWN
 from organizations.constants import ORGANIZATION_EVENT_EMAIL_SENT
+from organizations.models import ContactPerson
 from scipost.templatetags.user_groups import (
     is_active_fellow,
     is_ed_admin,
@@ -289,21 +292,36 @@ class RenewSponsorshipTask(TaskKind):
         TaskBadge.default_builder(
             "latest_year_of_sponsorship",
             field_name="Year",
-            color_func=lambda v: "success"
-            if v and v >= timezone.now().year
-            else "warning",
+            color_func=lambda v: (
+                "success" if v and v >= timezone.now().year else "warning"
+            ),
         ),
         TaskBadge.default_builder(
             "days_since_last_email_sent",
             field_name="Contacted",
             unit="d",
-            color_func=lambda v: "secondary"
-            if v is None
-            else "success"
-            if v <= 7
-            else "warning"
-            if v <= 14
-            else "danger",
+            color_func=lambda v: (
+                "secondary"
+                if v is None
+                else "success"
+                if v <= 7
+                else "warning"
+                if v <= 14
+                else "danger"
+            ),
+        ),
+        TaskBadge.default_builder(
+            "days_since_last_invoice_sent",
+            field_name="Invoiced",
+            unit="d",
+            color_func=lambda v: (
+                "danger" if v < 45 else "warning" if v < 90 else "success"
+            ),
+        ),
+        TaskBadge.default_builder(
+            "org_domain",
+            field_name="Domain",
+            color_func=lambda v: "danger" if v is None else "dark",
         ),
     ]
 
@@ -328,6 +346,7 @@ class RenewSponsorshipTask(TaskKind):
         ).order_by("-date_from")
 
         subsidy_details = JSONObject(
+            id=F("id"),
             is_renewable=F("renewable"),
             renewal_action_date=F("renewal_action_date"),
             # Adjust the date_until by subtracting two days for correct year extraction
@@ -362,8 +381,46 @@ class RenewSponsorshipTask(TaskKind):
                     "organizationevent__noted_on",
                     filter=Q(organizationevent__event=ORGANIZATION_EVENT_EMAIL_SENT),
                 ),
+                last_invoice_sent_date=Max(
+                    "subsidies__payments__invoice__date",
+                    filter=Q(
+                        subsidies__payments__invoice__isnull=False,
+                        subsidies__id=Cast(
+                            F("latest_subsidy_details__id"),
+                            IntegerField(),
+                        ),
+                    ),
+                ),
                 days_since_last_email_sent=ExtractDay(
                     Now() - F("last_email_sent_date")
+                ),
+                days_since_last_invoice_sent=ExtractDay(
+                    Now() - F("last_invoice_sent_date")
+                ),
+                org_domain=GetElement(
+                    Coalesce(
+                        RegexpMatch(
+                            Cast(
+                                Subquery(
+                                    ContactPerson.objects.filter(
+                                        organization=OuterRef("id")
+                                    )
+                                    .order_by("date_deprecated")
+                                    .values("email")[:1]
+                                ),
+                                output_field=CharField(),
+                            ),
+                            pattern="[^@]+@(.+)",
+                        ),
+                        RegexpMatch(
+                            Cast(
+                                F("ror_json__links__0__value"),
+                                output_field=CharField(),
+                            ),
+                            pattern="https?://(?:www\.)?([^/]+)",
+                        ),
+                    ),
+                    index=1,
                 ),
             )
             .filter(latest_renewal_action_date__lte=timezone.now())
