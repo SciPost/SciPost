@@ -286,7 +286,7 @@ class Newsletter(models.Model):
 
         # Load css content
         css_path = os.path.join(
-            settings.BASE_DIR, "scipost/static/scipost/assets/css/newsletter.css"
+            settings.DJANGO_ROOT, "scipost/static/scipost/assets/css/newsletter.css"
         )
         css_content = re.sub(r"\s+", " ", open(css_path, "r").read())
         domain = get_current_domain()

@@ -212,14 +212,14 @@ class MailEngine:
         possible_codes.reverse()
 
         # Find and return the first existing configuration and template file
-        EMAIL_TEMPLATE_PATH = f"{settings.BASE_DIR}/templates/email"
+        email_template_path = f"{settings.DJANGO_ROOT}/templates/email"
 
         try:
             config_path = next(
                 (
                     path
                     for code in possible_codes
-                    if (path := f"{EMAIL_TEMPLATE_PATH}/{code}.json")
+                    if (path := f"{email_template_path}/{code}.json")
                     and os.path.exists(path)
                 )
             )
@@ -234,7 +234,7 @@ class MailEngine:
                 (
                     path
                     for code in possible_codes
-                    if (path := f"{EMAIL_TEMPLATE_PATH}/{code}.html")
+                    if (path := f"{email_template_path}/{code}.html")
                     and os.path.exists(path)
                 )
             )
