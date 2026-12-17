@@ -54,10 +54,6 @@ CACHES = {
     }
 }
 
-# ===  Application definition ===
-WSGI_APPLICATION = "SciPost_v1.wsgi_staging_do1.application"
-
-
 # === Security Settings / Policies ===
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True

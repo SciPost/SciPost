@@ -42,9 +42,6 @@ MANAGERS = (("J.S.Caux", "J.S.Caux@uva.nl"),)
 # === Infrastructure ===
 CACHES = {}
 
-# ===  Application definition ===
-WSGI_APPLICATION = "SciPost_v1.wsgi_staging_do1.application"
-
 # === Security Settings / Policies ===
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
@@ -70,7 +67,7 @@ WEBPACK_LOADER = {
         "STATS_FILE": WEBAPP_ROOT / "webpack-stats.json",
         "POLL_INTERVAL": 0.1,
         "TIMEOUT": None,
-        "IGNORE": [".+\.hot-update.js", ".+\.map"],
+        "IGNORE": [r".+\.hot-update.js", r".+\.map"],
     }
 }
 
