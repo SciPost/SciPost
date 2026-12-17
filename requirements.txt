@@ -52,7 +52,7 @@ Faker==36.1.1                                   # 2025-02-19
 coverage==7.6.12                                # 2025-02-19 
 
 # Python Utils
-ithenticate-api-python @ git+https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git
+ithenticate-python-api @ git+https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git
 python-dateutil==2.9.0.post0                    # 2025-02-19
 html2text==2024.2.26                            # 2025-02-19
 lxml==5.3.1                                     # 2025-02-19: XML parsing, metadata validation
