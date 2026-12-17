@@ -66,6 +66,9 @@ CSRF_TRUSTED_ORIGINS = [
 CSP_REPORT_URI = config("CSP_SENTRY")
 CSP_REPORT_ONLY = False
 
+# === Crossref ===
+CROSSREF_DEBUG = False
+
 # === Django Extensions ===
 ## Email
 EMAIL_BACKEND = "mails.backends.filebased.ModelEmailBackend"
