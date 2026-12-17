@@ -104,6 +104,7 @@ BLEACH_ALLOWED_TAGS = [
     "td",
     "th",
     "tr",
+    "u",
     "ul",
     "div",
     "span",

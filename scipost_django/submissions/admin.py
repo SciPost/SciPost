@@ -50,11 +50,9 @@ class PreprintServerAdmin(admin.ModelAdmin):
 
 @admin.register(iThenticateReport)
 class iThenticateReportAdmin(admin.ModelAdmin):
-    list_display = ["doc_id", "to_submission", "status"]
-    list_filter = ["status"]
-    search_fields = [
-        "doc_id",
-    ]
+    list_display = ("sub_id", "to_submission", "status")
+    list_filter = ("status",)
+    search_fields = ("sub_id",)
 
 
 class InternalPlagiarismAssessmentInline(admin.TabularInline):
@@ -64,6 +62,12 @@ class InternalPlagiarismAssessmentInline(admin.TabularInline):
 class iThenticatePlagiarismAssessmentInline(admin.TabularInline):
     model = iThenticatePlagiarismAssessment
 
+class iThenticateReportInline(admin.TabularInline):
+    model = iThenticateReport
+    extra = 0
+    min_num = 0
+    readonly_fields = ("percent_match",)
+    fields = ("status", "percent_match", "report_raw_data")
 
 class QualificationInline(admin.TabularInline):
     model = Qualification
@@ -235,10 +239,10 @@ class SubmissionAdmin(GuardedModelAdmin):
         "authors",
         "authors_claims",
         "authors_false_claims",
-        "iThenticate_plagiarism_report",
         "topics",
     ]
     inlines = [
+        iThenticateReportInline,
         GenAIDisclosureInline,
         CollectionInline,
         InternalPlagiarismAssessmentInline,
@@ -325,7 +329,6 @@ class SubmissionAdmin(GuardedModelAdmin):
                 "fields": (
                     "checks_cleared_date",
                     "internal_plagiarism_matches",
-                    "iThenticate_plagiarism_report",
                 ),
             },
         ),

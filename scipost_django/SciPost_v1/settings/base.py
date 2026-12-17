@@ -436,9 +436,12 @@ MAX_EMAIL_ATTACHMENT_FILE_SIZE = 20000000
 MAX_EMAIL_MIME_FILE_SIZE = 25000000
 
 
-# iThenticate
-ITHENTICATE_USERNAME = "test_ithenticate_username"
-ITHENTICATE_PASSWORD = "test_ithenticate_password"
+# iThenticate Python API credentials
+TCA_TENANT = get_secret("TCA_TENANT")
+TCA_API_KEY = get_secret("TCA_API_KEY")
+TCA_INTEGRATION_NAME = get_secret("TCA_INTEGRATION_NAME")
+TCA_INTEGRATION_VERSION = get_secret("TCA_INTEGRATION_VERSION")
+TCA_WEBHOOK_SIGNING_SECRET = get_secret("TCA_WEBHOOK_SIGNING_SECRET")
 
 # Own settings
 JOURNALS_DIR = "journals"

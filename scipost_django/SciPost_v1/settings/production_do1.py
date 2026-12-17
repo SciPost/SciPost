@@ -64,10 +64,6 @@ CROSSREF_DEPOSIT_EMAIL = "edadmin@scipost.org"
 
 DOAJ_API_KEY = get_secret("DOAJ_API_KEY")
 
-# iThenticate
-ITHENTICATE_USERNAME = get_secret("ITHENTICATE_USERNAME")
-ITHENTICATE_PASSWORD = get_secret("ITHENTICATE_PASSWORD")
-
 # Logging
 LOGGING["handlers"]["scipost_file_arxiv"][
     "filename"

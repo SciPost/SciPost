@@ -1,35 +1,52 @@
 __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
-from datetime import timedelta
 from difflib import SequenceMatcher
-
-from django.utils import timezone
-
-from SciPost_v1.celery import app
-
-from .models import Submission, EditorialAssignment, RefereeInvitation, Report
+import logging
 
 from journals.models import Publication
+from profiles.models import Profile
+from requests import HTTPError
+from SciPost_v1.celery import app
+
+from submissions.models import Submission
+
+from .plagiarism import (
+    SciPostiThenticateService,
+    create_ithenticate_submission,
+    request_ithenticate_report,
+    submit_ithenticate_content,
+)
+
+logger = logging.getLogger("scipost.integrations.iThenticate")
 
 
-@app.task(bind=True)
-def submit_submission_document_for_plagiarism(self):
-    """Upload a new Submission document to iThenticate."""
-    submissions_to_upload = (
-        Submission.objects.iThenticate_plagiarism_report_to_be_uploaded()
-    )
-    submission_to_update = (
-        Submission.objects.iThenticate_plagiarism_report_to_be_updated()
-    )
+@app.task(autoretry_for=(HTTPError,), retry_backoff=True)
+def create_iThenticate_submission(
+    scipost_submission_id: int,
+    submitter_user_id: int,
+):
+    """Create a new iThenticate submission for a SciPost Submission."""
+    profile = Profile.objects.get(contributor__dbuser__id=submitter_user_id)
+    service = SciPostiThenticateService()
+    submission = Submission.objects.get(id=scipost_submission_id)
+    report = create_ithenticate_submission(submission, profile, service)
+    submit_ithenticate_content(report, service)
 
-    for submission in submissions_to_upload:
-        report, __ = iThenticate.objects.get_or_create(to_submission=submission)
-        # do it...
 
-    for submission in submission_to_update:
-        report = submission.iThenticate_plagiarism_report
-        # do it...
+@app.task(autoretry_for=(HTTPError,), retry_backoff=True)
+def request_iThenticate_report(scipost_submission_id: int):
+    """Request a plagiarism report from iThenticate for a SciPost Submission."""
+    service = SciPostiThenticateService()
+    submission = Submission.objects.get(id=scipost_submission_id)
+    try:
+        request_ithenticate_report(submission.iThenticate_plagiarism_report, service)
+    except HTTPError:
+        logger.exception(
+            "iThenticate report request failed",
+            extra={"submission_id": scipost_submission_id},
+        )
+        raise
 
 
 @app.task(bind=True)
@@ -66,9 +83,9 @@ def check_for_internal_plagiarism_submission_matches(self, ratio_threshold=0.7):
                         "ratio_abstract": ratio_abstract,
                     }
                 )
-        sub_to_check.internal_plagiarism_matches[
-            "submission_matches"
-        ] = submission_matches
+        sub_to_check.internal_plagiarism_matches["submission_matches"] = (
+            submission_matches
+        )
         sub_to_check.save()
 
 
@@ -104,7 +121,7 @@ def check_for_internal_plagiarism_publication_matches(self, ratio_threshold=0.7)
                         "ratio_abstract": ratio_abstract,
                     }
                 )
-        sub_to_check.internal_plagiarism_matches[
-            "publication_matches"
-        ] = publication_matches
+        sub_to_check.internal_plagiarism_matches["publication_matches"] = (
+            publication_matches
+        )
         sub_to_check.save()

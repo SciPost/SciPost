@@ -3,11 +3,17 @@ __license__ = "AGPL v3"
 
 
 import datetime
+import hmac
+import json
+import logging
 import re
 
 from django.contrib.contenttypes.models import ContentType
 from django.core.paginator import Paginator
 from django.template.response import TemplateResponse
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
+
 
 from django.contrib import messages
 from django.contrib.auth.decorators import (
@@ -22,15 +28,25 @@ from django.contrib.auth.mixins import (
 )
 from django.contrib.messages.views import SuccessMessageMixin
 from django.core.exceptions import PermissionDenied
-from django.db import transaction, IntegrityError
+from django.conf import settings
+from django.db import transaction, IntegrityError, DatabaseError
 from django.db.models import Q, QuerySet
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    HttpResponseForbidden,
+    HttpResponseRedirect,
+    HttpResponseServerError,
+)
 from django.shortcuts import get_object_or_404, get_list_or_404, render, redirect
 from django.template import Template, Context
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
 from django.utils.html import format_html
 from django.utils.timezone import timedelta
+from django.views import View
 from django.views.decorators.http import require_POST
 from django.views.generic.base import RedirectView
 from django.views.generic.detail import SingleObjectMixin, DetailView
@@ -54,12 +70,17 @@ from scipost.permissions import (
 )
 from submissions.models.assignment import ConditionalAssignmentOffer
 from submissions.models.communication import EditorialCommunication
+from submissions.models.iThenticate_report import iThenticateReport
+from submissions.plagiarism import update_ithenticate_report_score
+from submissions.tasks import request_iThenticate_report
 
 from ..constants import (
     ED_COMM_CHOICES,
     EDITORIAL_DECISION_CHOICES,
+    STATUS_PROCESSED,
     STATUS_VETTED,
     STATUS_DRAFT,
+    STATUS_SENT,
     CYCLE_DIRECT_REC,
     EIC_REC_PUBLISH,
     EIC_REC_REJECT,
@@ -99,7 +120,6 @@ from ..forms import (
     RecommendationVoteForm,
     VetReportForm,
     SetRefereeingDeadlineForm,
-    iThenticateReportForm,
     VotingEligibilityForm,
     WithdrawSubmissionForm,
     ConsiderRefereeInvitationForm,
@@ -142,8 +162,11 @@ from scipost.constants import TITLE_DR, INVITATION_REFEREEING
 from scipost.mixins import PaginationMixin, PermissionsMixin
 from scipost.models import Contributor, Remark
 from scipost.views import prompt_to_login
+from submissions.plagiarism import SciPostiThenticateService
 
-from typing import TYPE_CHECKING
+import ithenticate_python_api.core as TCA
+
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from submissions.forms import SubmissionPrefillForm
@@ -3799,20 +3822,6 @@ def accept_puboffer(request, identifier_w_vn_nr):
     return redirect(reverse("scipost:personal_page"))
 
 
-class PlagiarismView(SubmissionAdminViewMixin, UpdateView):
-    """Administration detail page of Plagiarism report."""
-
-    permission_required = "scipost.can_do_plagiarism_checks"
-    template_name = "submissions/admin/iThenticate_plagiarism_report.html"
-    editorial_page = True
-    form_class = iThenticateReportForm
-
-    def get_object(self):
-        """Get the iThenticate_plagiarism_report as a linked object from the Submission."""
-        submission = super().get_object()
-        return submission.iThenticate_plagiarism_report
-
-
 class PlagiarismReportPDFView(
     SubmissionAdminViewMixin, SingleObjectMixin, RedirectView
 ):
@@ -3833,7 +3842,10 @@ class PlagiarismReportPDFView(
         submission = self.get_object()
         if not submission.iThenticate_plagiarism_report:
             raise Http404
-        url = submission.iThenticate_plagiarism_report.get_report_url()
+
+        url = submission.iThenticate_plagiarism_report.get_report_url(
+            self.request.user.contributor
+        )
 
         if not url:
             raise Http404
@@ -4004,6 +4016,146 @@ def monitor(request):
     }
     return render(request, "submissions/monitor.html", context)
 
+@method_decorator(csrf_exempt, name="dispatch")
+class iThenticateWebhookView(View):
+    def __init__(self, **kwargs):
+        super().__init__(**kwargs)
+        self.service = SciPostiThenticateService()
+        self.logger = logging.getLogger("scipost.integrations.iThenticate.webhook")
+
+    def post(self, request, *args, **kwargs):
+        event_type_str = request.headers.get("X-Turnitin-Eventtype")
+        logger_extras = {"event_type": event_type_str}
+
+        if not (signature := request.headers.get("X-Turnitin-Signature")):
+            self.logger.warning(
+                "Missing signature in iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest("Missing signature")
+        if not self.verify_signature(request.body, signature):
+            self.logger.warning(
+                "Invalid signature in iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseForbidden("Invalid signature")
+
+        if event_type_str:
+            try:
+                event_type = TCA.WebhookEventType(event_type_str)
+            except ValueError:
+                self.logger.exception(
+                    "Invalid event type in iThenticate webhook request",
+                    extra=logger_extras,
+                )
+                return HttpResponseBadRequest("Invalid event type")
+        else:
+            return HttpResponseBadRequest("Missing event type")
+
+        try:
+            request_data = json.loads(request.body)
+        except json.JSONDecodeError:
+            self.logger.exception(
+                "Invalid JSON payload in iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest("Invalid JSON payload as request body")
+
+        custom_metadata_str = request_data.get("metadata", {}).get("custom", "{}")
+        try:
+            custom_metadata = json.loads(custom_metadata_str)
+        except json.JSONDecodeError:
+            self.logger.exception(
+                "Invalid JSON in custom metadata of iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest("Invalid JSON in custom metadata")
+
+        preprint_identifier = custom_metadata.get("preprint_identifier", "")
+        if not preprint_identifier:
+            self.logger.warning(
+                "Missing preprint_identifier in custom metadata of iThenticate webhook request",
+                extra=logger_extras,
+            )
+            return HttpResponseBadRequest(
+                "Missing preprint_identifier in custom metadata"
+            )
+        logger_extras.update({"preprint_identifier": preprint_identifier})
+
+        match event_type:
+            case TCA.WebhookEventType.SUBMISSION_COMPLETE:
+                try:
+                    self.process_submission_complete(request_data)
+                except Exception:
+                    self.logger.exception(
+                        "Failed to process iThenticate submission-complete webhook",
+                        extra=logger_extras,
+                    )
+                    return HttpResponseServerError("Webhook processing failed")
+                return HttpResponse(
+                    status=200,
+                    content="Submission complete event processed successfully",
+                )
+
+            case TCA.WebhookEventType.SIMILARITY_COMPLETE:
+                try:
+                    self.process_similarity_complete(request_data)
+                except Exception:
+                    self.logger.exception(
+                        "Failed to process iThenticate similarity-complete webhook",
+                        extra=logger_extras,
+                    )
+                    return HttpResponseServerError("Webhook processing failed")
+                return HttpResponse(
+                    status=200,
+                    content="Similarity complete event processed successfully",
+                )
+
+            case _:
+                return HttpResponseBadRequest("Unknown event type")
+
+    @staticmethod
+    def verify_signature(request_body: bytes, signature: str) -> bool:
+        signing_secret: bytes = settings.TCA_WEBHOOK_SIGNING_SECRET.encode("utf-8")
+        computed_signature = hmac.new(
+            signing_secret, request_body, "sha256"
+        ).hexdigest()
+        return computed_signature == signature
+
+    @staticmethod
+    def process_submission_complete(data: dict[str, Any]):
+        """
+        Handles the SUBMISSION_COMPLETE webhook event from iThenticate.
+        - Updates the Submission's iThenticateReport with the payload data.
+        - Requests a similarity report for the submission (queued via Celery).
+        - Marks the iThenticateReport as "sent" to iThenticate for processing.
+        """
+        custom_metadata = json.loads(data.get("metadata", {}).get("custom", "{}"))
+        preprint_identifier: str = custom_metadata.get("preprint_identifier", "")
+
+        report = iThenticateReport.objects.get(
+            to_submission__preprint__identifier_w_vn_nr=preprint_identifier
+        )
+        report.submission_raw_data |= data
+        report.status = STATUS_PROCESSED
+        report.save()
+
+        request_iThenticate_report.delay(report.to_submission.id)
+
+    @staticmethod
+    def process_similarity_complete(data: dict[str, Any]):
+        """
+        Handles the SIMILARITY_COMPLETE webhook event from iThenticate.
+        - Updates the Submisison's iThenticateReport with the payload data.
+        - Marks the iThenticateReport as "received" from iThenticate.
+        """
+        custom_metadata = json.loads(data.get("metadata", {}).get("custom", "{}"))
+        preprint_identifier: str = custom_metadata.get("preprint_identifier", "")
+
+        report = iThenticateReport.objects.get(
+            to_submission__preprint__identifier_w_vn_nr=preprint_identifier
+        )
+        update_ithenticate_report_score(report, report_data=data, completed=True)
 
 class HXRefereeIndicationFormSetView(HXFormSetView):
     form_class = RefereeIndicationForm
