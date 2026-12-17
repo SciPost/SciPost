@@ -32,13 +32,17 @@ def is_eula_required(error: HTTPError) -> bool:
 
 
 class SciPostiThenticateService(TCA.iThenticateService):
-    def __init__(self):
-        super().__init__(
+    def __new__(cls):
+        return super().__new__(
+            cls,
             tenant=settings.TCA_TENANT,
             api_key=settings.TCA_API_KEY,
             integration_name=settings.TCA_INTEGRATION_NAME,
             integration_version=settings.TCA_INTEGRATION_VERSION,
         )
+
+    def __init__(self):
+        super().__init__()
 
         # Attempt to register a webhook if it doesn't exist yet
         self.register_webhook()
