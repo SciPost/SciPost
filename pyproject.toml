@@ -67,7 +67,7 @@ dependencies = [
     "python-gitlab==5.6.0",    # 2025-02-19
     "arxiv==2.1.3",            # 2025-02-19
     "mailchimp3==3.0.21",      # 2025-02-19
-    "ithenticate-api-python",
+    "ithenticate-python-api",  # 2026-12-17
     "pymemcache==4.0.0",       # 2026-04-03 -- Memcached client
     "sentry-sdk==2.22.0",      # 2025-02-19
     "urllib3>=2.7.0, < 3.0.0", # 2026-01-08 -- Required by sentry-sdk
@@ -117,7 +117,7 @@ Issues = "https://git.scipost.org/scipost/SciPost/-/work_items"
 
 [tool.uv]
 package = false
-sources = { ithenticate-api-python = { git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git" } }
+sources = { ithenticate-python-api = { git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git", branch = "master" } }
 
 [tool.ruff]
 line-length = 88

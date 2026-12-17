@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 5
 requires-python = ">=3.13"
 resolution-markers = [
     "python_full_version >= '3.14'",
@@ -1081,9 +1081,9 @@ wheels = [
 ]
 
 [[package]]
-name = "ithenticate-api-python"
-version = "0.8"
-source = { git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git#e0cc89f3246a23bba03826c09fd270a2fab61073" }
+name = "ithenticate-python-api"
+version = "2.0.0"
+source = { git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git?branch=master#69e653fd8af9ed9e2b6f3d48b3b6e14bbfb7559f" }
 dependencies = [
     { name = "requests" },
 ]
@@ -2182,7 +2182,7 @@ dependencies = [
     { name = "geopandas" },
     { name = "gunicorn" },
     { name = "html2text" },
-    { name = "ithenticate-api-python" },
+    { name = "ithenticate-python-api" },
     { name = "lxml" },
     { name = "mailchimp3" },
     { name = "markdown" },
@@ -2255,7 +2255,7 @@ requires-dist = [
     { name = "geopandas", specifier = "==1.0.1" },
     { name = "gunicorn", specifier = "==23.0.0" },
     { name = "html2text", specifier = "==2024.2.26" },
-    { name = "ithenticate-api-python", git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git" },
+    { name = "ithenticate-python-api", git = "https://git.scipost.org/scipost/supporting-packages/ithenticate-python-api.git?branch=master" },
     { name = "lxml", specifier = "==5.3.1" },
     { name = "mailchimp3", specifier = "==3.0.21" },
     { name = "markdown", specifier = "==3.7" },
