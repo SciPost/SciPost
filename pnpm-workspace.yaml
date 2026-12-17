@@ -1,0 +1,4 @@
+allowBuilds:
+  # The lockfile includes prebuilt watcher binaries. core-js-pure only prints a message.
+  '@parcel/watcher': false
+  core-js-pure: false
