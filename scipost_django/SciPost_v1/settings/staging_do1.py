@@ -39,9 +39,6 @@ ALLOWED_HOSTS = [
 ADMINS = []
 MANAGERS = (("J.S.Caux", "J.S.Caux@uva.nl"),)
 
-# === Infrastructure ===
-CACHES = {}
-
 # === Security Settings / Policies ===
 SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
