@@ -22,7 +22,7 @@ from django.db.models.functions import (
     Cast,
     Coalesce,
     ExtractDay,
-    ExtractIsoYear,
+    ExtractYear,
     JSONObject,
     Now,
 )
@@ -349,11 +349,7 @@ class RenewSponsorshipTask(TaskKind):
             id=F("id"),
             is_renewable=F("renewable"),
             renewal_action_date=F("renewal_action_date"),
-            # Adjust the date_until by subtracting two days for correct year extraction
-            # in the case of mismatched timezones and end-of-year dates.
-            year_of_sponsorship=ExtractIsoYear(
-                F("date_until") - timezone.timedelta(days=2)
-            ),
+            year_of_sponsorship=ExtractYear("date_until"),
             sponsorship_amount=(F("amount") * 365.0)
             / (1 + ExtractDay(F("date_until") - F("date_from"))),
         )
