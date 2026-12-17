@@ -77,7 +77,7 @@ USE_I18N = True
 USE_L10N = False
 USE_TZ = True
 
-TIME_ZONE = "CET"
+TIME_ZONE = config("TIME_ZONE", default="UTC")
 SHORT_DATE_FORMAT = DATE_FORMAT = "Y-m-d"
 DATETIME_FORMAT = "Y-m-d H:i"
 
