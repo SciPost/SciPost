@@ -4,6 +4,7 @@ var BundleTracker = require('webpack-bundle-tracker');
 const { CleanWebpackPlugin } = require('clean-webpack-plugin');
 var path_bundles = __dirname + '/static_bundles/bundles';
 const jquery = path.resolve(__dirname, 'scipost_django/scipost/static/scipost/assets/js/jquery.js');
+// Select2 and Django Autocomplete Light use jQuery 3 APIs such as $.isArray and $.trim.
 const jqueryUmd = require.resolve('jquery');
 
 module.exports = {
