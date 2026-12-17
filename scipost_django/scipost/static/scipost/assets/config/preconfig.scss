@@ -1,6 +1,6 @@
-@import "node_modules/bootstrap/scss/functions";
-@import "node_modules/bootstrap/scss/variables";
-@import "node_modules/bootstrap/scss/mixins";
+@import "bootstrap/scss/functions";
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/mixins";
 
 // General variable structure
 //
@@ -56,7 +56,7 @@ $text-muted: #636c72;
 
 // Body
 //
-$body-bg: #f3f3f3;  // $gray-100
+$scipost-page-bg: #f3f3f3;
 $body-color: $scipost-darkblue;
 
 
@@ -239,7 +239,7 @@ details {
         &.list-none {
             list-style: none;
         }
-        
+
         // // List triangle for summary element (necessary with display: flex)
         &.list-triangle {
             display: block;
@@ -255,7 +255,7 @@ details {
                 transform: translateY(-50%);
                 transition: transform 0.05s linear;
             }
-            
+
             @at-root {
                 // Rotate the equilateral triangle when summary is open
                 details[open] > summary.list-triangle::before {
@@ -305,4 +305,3 @@ details:not([open]) {
         min-height: 40%;
     }
 }
-

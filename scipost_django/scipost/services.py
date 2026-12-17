@@ -3,18 +3,15 @@ __license__ = "AGPL v3"
 
 
 # Module for making external api calls as needed in the submissions cycle
+import logging
 import re
+from datetime import date, datetime
+from json import JSONDecodeError
 from typing import Any
-from django.db.models import query
+
 import feedparser
 import requests
-import datetime
-import dateutil.parser
-import logging
-
 from common.utils import remove_extra_spacing
-
-from submissions.constants import FIGSHARE_PREPRINT_SERVERS
 from submissions.models import PreprintServer
 from submissions.regexes import CHEMRXIV_DOI_PATTERN
 
@@ -32,7 +29,7 @@ def extract_publication_date_from_Crossref_data(data):
         year = date_parts[0]
         month = date_parts[1] if len(date_parts) > 1 else 1
         day = date_parts[2] if len(date_parts) > 2 else 1
-        pub_date = datetime.date(year, month, day).isoformat()
+        pub_date = date(year, month, day).isoformat()
     else:
         pub_date = ""
     return pub_date
@@ -41,22 +38,17 @@ def extract_publication_date_from_Crossref_data(data):
 class DOICaller:
     def __init__(self, doi_string):
         self.doi_string = doi_string
-        doi_logger.info("New DOI call for %s" % doi_string)
+        doi_logger.info(f"New DOI call for {doi_string}")
 
         self._call_crosslink()
         if self.is_valid:
             self._format_data()
 
     def _call_crosslink(self):
-        url = "https://api.crossref.org/works/%s" % self.doi_string
+        url = f"https://api.crossref.org/works/{self.doi_string}"
         request = requests.get(url)
 
-        doi_logger.info(
-            "GET [{doi}] [request] | {url}".format(
-                doi=self.doi_string,
-                url=url,
-            )
-        )
+        doi_logger.info(f"GET [{self.doi_string}] [request] | {url}")
 
         if request.ok:
             self.is_valid = True
@@ -105,12 +97,7 @@ class DOICaller:
             "crossref_data": self._crossref_data,
         }
 
-        doi_logger.info(
-            "GET [{doi}] [formatted data] | {data}".format(
-                doi=self.doi_string,
-                data=self.data,
-            )
-        )
+        doi_logger.info(f"GET [{self.doi_string}] [formatted data] | {self.data}")
 
     def _get_pages(self, data):
         # For Physical Review
@@ -128,7 +115,7 @@ class ArxivCaller:
 
     def __init__(self, identifier):
         self.identifier = identifier
-        arxiv_logger.info("New ArXiv call for identifier %s" % identifier)
+        arxiv_logger.info(f"New ArXiv call for identifier {identifier}")
         self._call_arxiv()
         if self.is_valid:
             self._format_data()
@@ -137,12 +124,7 @@ class ArxivCaller:
         url = self.query_base_url % self.identifier
         request = requests.get(url)
         response_content = feedparser.parse(request.content)
-        arxiv_logger.info(
-            "GET [{arxiv}] [request] | {url}".format(
-                arxiv=self.identifier,
-                url=url,
-            )
-        )
+        arxiv_logger.info(f"GET [{self.identifier}] [request] | {url}")
 
         if request.status_code == 429:
             self.too_many_requests = True
@@ -173,7 +155,7 @@ class ArxivCaller:
         author_list = ", ".join(author_list)
         arxiv_link = data["id"].replace("http:", "https:")
         abstract = remove_extra_spacing(data["summary"])
-        pub_date = dateutil.parser.parse(data["published"]).date()
+        pub_date = datetime.fromisoformat(data["published"]).date()
 
         self.data = {
             "title": title,
@@ -185,12 +167,7 @@ class ArxivCaller:
             "preprint_server": PreprintServer.objects.get(name="arXiv"),
             "preprint_link": arxiv_link,
         }
-        arxiv_logger.info(
-            "GET [{arxiv}] [formatted data] | {data}".format(
-                arxiv=self.identifier,
-                data=self.data,
-            )
-        )
+        arxiv_logger.info(f"GET [{self.identifier}] [formatted data] | {self.data}")
 
     def _search_result_present(self, data):
         if len(data.get("entries", [])) > 0:
@@ -210,7 +187,7 @@ class ChemRxivCaller:
 
     def __init__(self, identifier):
         self.identifier = identifier
-        chemrxiv_logger.info("New ChemRxiv call for identifier %s" % identifier)
+        chemrxiv_logger.info(f"New ChemRxiv call for identifier {identifier}")
 
         self.metadata = self._call_chemrxiv()
         self.data = self._format_data(self.metadata) if self.is_valid else None
@@ -229,15 +206,11 @@ class ChemRxivCaller:
         request = requests.get(url)
         try:
             response_content = request.json()
-        except:
+        except JSONDecodeError:
             self.is_valid = False
             return
 
-        chemrxiv_logger.info(
-            "GET [{chemrxiv}] [request] | {url}".format(
-                chemrxiv=self.identifier, url=url
-            )
-        )
+        chemrxiv_logger.info(f"GET [{self.identifier}] [request] | {url}")
 
         self.url = url
         self.is_valid = True
@@ -251,7 +224,7 @@ class ChemRxivCaller:
                 [a["firstName"] + " " + a["lastName"] for a in data.get("authors", [])]
             ),
             "abstract": data.get("abstract", ""),
-            "pub_date": dateutil.parser.parse(pub_date)
+            "pub_date": datetime.fromisoformat(pub_date).date()
             if (pub_date := data.get("publishedDate"))
             else None,
             "identifier_w_vn_nr": data.get("doi", ""),
@@ -274,8 +247,7 @@ class FigshareCaller:
         self.identifier = identifier_w_vn_nr.split(".")[0]
         self.version = identifier_w_vn_nr.split(".v")[1]
         figshare_logger.info(
-            "New figshare API call for identifier %s.v%s"
-            % (self.identifier, self.version)
+            f"New figshare API call for identifier {self.identifier}.v{self.version}"
         )
         self._call_figshare()
         if self.is_valid:
@@ -285,12 +257,7 @@ class FigshareCaller:
         url = self.query_base_url % (self.identifier, self.version)
         request = requests.get(url)
         response_content = request.json()
-        figshare_logger.info(
-            "GET [{identifier_w_vn_nr} [request] | {url}".format(
-                identifier_w_vn_nr=self.identifier_w_vn_nr,
-                url=url,
-            )
-        )
+        figshare_logger.info(f"GET [{self.identifier_w_vn_nr} [request] | {url}")
         if self._result_present(response_content):
             self.is_valid = True
             self._figshare_data = response_content
@@ -351,7 +318,7 @@ class OSFPreprintsCaller:
         self.preprint_server = preprint_server
         self.identifier = identifier
         osfpreprints_logger.info(
-            "New osfpreprints API call for identifier %s" % self.identifier
+            f"New osfpreprints API call for identifier {self.identifier}"
         )
         self._call_osfpreprints()
         if self.is_valid:
@@ -361,12 +328,7 @@ class OSFPreprintsCaller:
         url = self.query_base_url % self.identifier
         request = requests.get(url)
         response_content = request.json()
-        osfpreprints_logger.info(
-            "GET [{identifier} [request] | {url}".format(
-                identifier=self.identifier,
-                url=url,
-            )
-        )
+        osfpreprints_logger.info(f"GET [{self.identifier} [request] | {url}")
         if self._result_present(response_content):
             self.is_valid = True
             self._osfpreprints_data = response_content["data"]

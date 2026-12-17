@@ -63,11 +63,11 @@ def domain_processor(request):
     return {"DOMAIN_HOST": get_current_domain()}
 
 
-def commit_hash_processor(request):
+def scipost_commit_hash_processor(request):
     """
     Add the current commit hash to the context.
     """
-    return {"COMMIT_HASH": settings.COMMIT_HASH}
+    return {"SCIPOST_COMMIT_HASH": settings.SCIPOST_COMMIT_HASH}
 
 
 def reasonable_url_keyword_processor(request):

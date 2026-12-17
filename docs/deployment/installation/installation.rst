@@ -80,10 +80,10 @@ Now install dependencies::
 Frontend dependencies
 *********************
 
-`NPM <https://www.npmjs.com/>`__ (version 5.x; tested on v5.3.0) will
-take care of frontend dependencies. To install all packages, run::
+Use Node.js 22.12.0 or later with its bundled npm to install the frontend
+dependencies from the lockfile::
 
-   (scipostenv) $ npm install
+   (scipostenv) $ npm ci
 
 
 ********
@@ -206,6 +206,10 @@ variables available by default can be found
 `here <https://github.com/twbs/bootstrap/blob/v4-dev/scss/_variables.scss>`__.
 All modules are configured in the ``.bootstraprc`` file. All modules are
 disabled by default.
+
+SciPost's ``$scipost-page-bg`` sets the gray page backdrop in light mode.
+Cards and form controls use Bootstrap's shared ``--bs-body-bg`` variable
+so their backgrounds follow the active color mode.
 
 
 *************

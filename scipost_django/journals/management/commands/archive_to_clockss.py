@@ -8,7 +8,6 @@ from django.utils import timezone
 
 from tqdm import tqdm
 
-from SciPost_v1.settings.base import get_secret
 from journals.constants import INDIVIDUAL_PUBLICATIONS, ISSUES_AND_VOLUMES, ISSUES_ONLY
 from journals.models import Journal, Issue
 
@@ -16,10 +15,8 @@ from pathlib import Path
 import tarfile
 import ftplib
 
-MEDIA_ROOT = Path(settings.MEDIA_ROOT)
-PUBFILES_DIR = MEDIA_ROOT / Path(settings.JOURNALS_DIR)
-ARCHIVE_DIR = PUBFILES_DIR / Path("ARCHIVE")
-
+PUBFILES_DIR = settings.MEDIA_ROOT / settings.JOURNALS_DIR
+ARCHIVE_DIR = PUBFILES_DIR / "ARCHIVE"
 
 class Command(BaseCommand):
     help = "Copy publications and metadata to an appropriate .tar archive and push via FTP to CLOCKSS."
@@ -81,8 +78,8 @@ class Command(BaseCommand):
         ftp_connection.quit()
 
     def create_ftp_connection(self):
-        ftp = ftplib.FTP(get_secret("CLOCKSS_FTP_HOST"))
-        ftp.login(get_secret("CLOCKSS_FTP_USER"), get_secret("CLOCKSS_FTP_PASSWORD"))
+        ftp = ftplib.FTP(settings.CLOCKSS_FTP_HOST)
+        ftp.login(settings.CLOCKSS_FTP_USER, settings.CLOCKSS_FTP_PASSWORD)
         return ftp
 
     def get_container_files_to_archive(self, container: Journal | Issue):

@@ -232,9 +232,9 @@ $.fn.ajaxForm = function() {
   var options = {}
 
   return this
-    .unbind('submit.form-plugin  click.form-plugin')
-    .bind('submit.form-plugin', options, doAjaxSubmit)
-    .bind('click.form-plugin', options, captureSubmittingElement);
+    .off('submit.form-plugin click.form-plugin')
+    .on('submit.form-plugin', options, doAjaxSubmit)
+    .on('click.form-plugin', options, captureSubmittingElement);
 };
 
 

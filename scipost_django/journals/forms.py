@@ -321,7 +321,7 @@ class CreateMetadataXMLForm(forms.ModelForm):
     def initialize_schema(cls):
         if cls.schema is None:
             cls.schema = xmlschema.XMLSchema11(
-                settings.STATIC_ROOT + settings.CROSSREF_SCHEMA_FILE
+                settings.STATIC_ROOT / settings.CROSSREF_SCHEMA_FILE
             )
 
     def __init__(self, *args, **kwargs):
@@ -1155,16 +1155,14 @@ class PublicationPublishForm(RequestFormMixin, forms.ModelForm):
             new_dir = ""
             if self.instance.in_issue:
                 new_dir += self.instance.in_issue.path
-            elif self.instance.in_journal:
-                new_dir += "SCIPOST_JOURNALS/{name}".format(
-                    name=self.instance.in_journal.doi_label
-                )
-            new_dir += "/{paper_nr}".format(paper_nr=self.instance.get_paper_nr())
-            os.makedirs(settings.MEDIA_ROOT + new_dir, exist_ok=True)
+            elif journal := self.instance.in_journal:
+                new_dir += f"{settings.JOURNALS_DIR}/{journal.doi_label}"
+            new_dir += f"/{self.instance.get_paper_nr()}"
+            os.makedirs(settings.MEDIA_ROOT / new_dir, exist_ok=True)
             new_dir += "/{doi}.pdf".format(
                 doi=self.instance.doi_label.replace(".", "_")
             )
-            os.rename(initial_path, settings.MEDIA_ROOT + new_dir)
+            os.rename(initial_path, settings.MEDIA_ROOT / new_dir)
             self.instance.pdf_file.name = new_dir
 
         self.instance.status = PUBLICATION_PUBLISHED

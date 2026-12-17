@@ -52,7 +52,7 @@ app_name = "api"
 
 router = routers.SimpleRouter()
 
-# search (Vue-based) routes
+# Public search routes
 router.register(
     "search/publications",
     PublicationPublicSearchAPIViewSet,

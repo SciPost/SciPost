@@ -7,7 +7,7 @@ from django.views.generic import TemplateView
 from django.views.generic.base import RedirectView
 from django.urls import include, path, re_path
 
-from . import views, sso
+from . import search, sso, views
 from .feeds import (
     LatestNewsFeedRSS,
     LatestNewsFeedAtom,
@@ -75,11 +75,8 @@ urlpatterns = [
     #########
     # Search
     #########
-    path(
-        "search",
-        TemplateView.as_view(template_name="search/search.html"),
-        name="search",
-    ),
+    path("search", search.search, name="search"),
+    path("search/<slug:tab>", search.search_fragment, name="search_fragment"),
     #
     ###########
     # Homepage

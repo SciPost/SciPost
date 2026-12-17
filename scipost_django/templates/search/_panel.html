@@ -1,0 +1,67 @@
+{% url "scipost:search_fragment" panel.tab as fragment_url %}
+<form id="search-form-{{ panel.tab }}" class="mb-4"
+      action="{% url 'scipost:search' %}" method="get"
+      hx-get="{{ fragment_url }}" hx-target="this" hx-swap="outerHTML"
+      hx-include="#search-form-{{ panel.tab }}" hx-sync="closest form:replace"
+      hx-indicator="#search-loading-{{ panel.tab }}">
+  <button type="submit" hidden>Search</button>
+  <input type="hidden" name="tab" value="{{ panel.tab }}">
+  {% for filter in panel.filters %}
+    <input type="hidden" name="filter" value="{{ filter.encoded }}">
+  {% endfor %}
+
+  <div class="nav nav-pills justify-content-center gap-2 mb-3" aria-label="Search mode">
+    <button class="nav-link{% if panel.mode == 'basic' %} active{% endif %}"
+            type="submit" name="action" value="mode-basic"
+            aria-pressed="{% if panel.mode == 'basic' %}true{% else %}false{% endif %}"
+            hx-get="{{ fragment_url }}" hx-vals='{"action":"mode-basic"}'>Basic Search</button>
+    <button class="nav-link{% if panel.mode == 'advanced' %} active{% endif %}"
+            type="submit" name="action" value="mode-advanced"
+            aria-pressed="{% if panel.mode == 'advanced' %}true{% else %}false{% endif %}"
+            hx-get="{{ fragment_url }}" hx-vals='{"action":"mode-advanced"}'>Advanced Search</button>
+  </div>
+
+  <input type="hidden" name="mode" value="{{ panel.mode }}">
+  {% if panel.mode == "basic" %}
+    <div class="input-group mb-3">
+      <div class="form-floating">
+        <input id="search-q-{{ panel.tab }}" class="form-control" type="search" name="q" value="{{ panel.q }}"
+               placeholder="Search in {{ panel.basic_fields }}"
+               hx-get="{{ fragment_url }}" hx-trigger="input changed delay:300ms"
+               hx-target="#search-results-{{ panel.tab }}" hx-vals='{"part":"results"}'>
+        <label for="search-q-{{ panel.tab }}">Search in {{ panel.basic_fields }}</label>
+      </div>
+      <button type="submit" class="btn btn-outline-secondary" name="action" value="clear-basic"
+              hx-get="{{ fragment_url }}" hx-vals='{"action":"clear-basic"}'>Clear</button>
+    </div>
+    <input type="hidden" name="field" value="{{ panel.draft.field }}">
+    <input type="hidden" name="lookup" value="{{ panel.draft.lookup }}">
+    <input type="hidden" name="value" value="{{ panel.draft.value }}">
+  {% else %}
+    <input type="hidden" name="q" value="{{ panel.q }}">
+    {% include "search/_advanced.html" %}
+  {% endif %}
+
+  <div class="d-flex justify-content-end align-items-center gap-2 mb-2">
+    <span id="search-loading-{{ panel.tab }}" class="htmx-indicator" role="status">Loading…</span>
+    <label for="search-size-{{ panel.tab }}">Results per page</label>
+    <select id="search-size-{{ panel.tab }}" class="form-select form-select-sm w-auto" name="per_page"
+            hx-get="{{ fragment_url }}" hx-trigger="change"
+            hx-target="#search-results-{{ panel.tab }}" hx-vals='{"part":"results"}'>
+      {% for size in panel.page_sizes %}
+        <option value="{{ size }}"{% if size == panel.per_page %} selected{% endif %}>{{ size }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-outline-primary">Search</button>
+  </div>
+
+  {% if panel.load_results %}
+    {% include "search/_results.html" %}
+  {% else %}
+    <div id="search-results-{{ panel.tab }}"
+         hx-get="{{ fragment_url }}" hx-trigger="intersect once" hx-target="this"
+         hx-vals='{"part":"results"}'>
+      <p class="text-muted">Loading results…</p>
+    </div>
+  {% endif %}
+</form>

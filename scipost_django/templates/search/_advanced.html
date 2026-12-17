@@ -1,0 +1,66 @@
+{% if panel.filters %}
+  <h2 class="h5">Search filters <small class="text-muted">(combined with AND)</small></h2>
+  <div class="table-responsive">
+    <table class="table align-middle">
+      <thead>
+        <tr><th scope="col">Field</th><th scope="col">Lookup</th><th scope="col">Value</th><th scope="col">Actions</th></tr>
+      </thead>
+      <tbody>
+        {% for filter in panel.filters %}
+          <tr>
+            <td{% if not filter.active %} class="text-muted text-decoration-line-through"{% endif %}>{{ filter.field }}</td>
+            <td>{{ filter.lookup }}</td>
+            <td class="text-break">{{ filter.value }}</td>
+            <td class="text-nowrap">
+              <button type="submit" class="btn btn-sm btn-outline-secondary"
+                      name="action" value="toggle:{{ filter.key }}"
+                      hx-get="{{ fragment_url }}" hx-vals='{"action":"toggle:{{ filter.key }}"}'>
+                {% if filter.active %}Disable{% else %}Enable{% endif %}
+              </button>
+              <button type="submit" class="btn btn-sm btn-outline-danger"
+                      name="action" value="remove:{{ filter.key }}"
+                      hx-get="{{ fragment_url }}" hx-vals='{"action":"remove:{{ filter.key }}"}'>Remove</button>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% endif %}
+
+<div class="row g-2 align-items-center mb-3">
+  <div class="col-sm-6 col-lg-3 form-floating">
+    <select id="search-field-{{ panel.tab }}" class="form-select" name="field"
+            hx-get="{{ fragment_url }}" hx-trigger="change" hx-vals='{"lookup":""}'>
+      <option value="">Choose a field</option>
+      {% for field, label in panel.fields %}
+        <option value="{{ field }}"{% if field == panel.draft.field %} selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <label for="search-field-{{ panel.tab }}">Search field</label>
+  </div>
+  <div class="col-sm-6 col-lg-3 form-floating">
+    <select id="search-lookup-{{ panel.tab }}" class="form-select" name="lookup"
+            hx-get="{{ fragment_url }}" hx-trigger="change"
+            hx-target="#search-results-{{ panel.tab }}" hx-vals='{"part":"results"}'>
+      {% if not panel.lookups %}<option value="">No lookup available</option>{% endif %}
+      {% for lookup in panel.lookups %}
+        <option value="{{ lookup }}"{% if lookup == panel.draft.lookup %} selected{% endif %}>{{ lookup }}</option>
+      {% endfor %}
+    </select>
+    <label for="search-lookup-{{ panel.tab }}">Lookup function</label>
+  </div>
+  <div class="col-sm-8 col-lg form-floating">
+    <input id="search-value-{{ panel.tab }}" class="form-control" type="search" name="value" value="{{ panel.draft.value }}"
+           placeholder="Value" hx-get="{{ fragment_url }}" hx-trigger="input changed delay:300ms"
+           hx-target="#search-results-{{ panel.tab }}" hx-vals='{"part":"results"}'>
+    <label for="search-value-{{ panel.tab }}">Value</label>
+  </div>
+  <div class="col-auto">
+    <button type="submit" class="btn btn-outline-secondary" name="action" value="clear-value"
+            hx-get="{{ fragment_url }}" hx-vals='{"action":"clear-value"}'>Clear</button>
+    <button type="submit" class="btn btn-outline-primary" name="action" value="add"
+            hx-get="{{ fragment_url }}" hx-vals='{"action":"add"}'
+            {% if not panel.lookups %}disabled{% endif %}>Add filter</button>
+  </div>
+</div>

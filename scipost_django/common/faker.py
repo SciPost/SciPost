@@ -2,38 +2,37 @@ __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
 import random
-from datetime import datetime, date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import TypeVar
-from django.db.models import QuerySet
-from django.db.models.base import ModelBase
-from django.utils.timezone import make_aware
 
-import factory
+from django.db.models import Model, QuerySet
+from django.utils.timezone import make_aware
+from factory.declarations import LazyAttribute, SelfAttribute
 from faker import Faker
 from faker.providers import BaseProvider
-import pytz
-
 
 K = TypeVar("K")
 V = TypeVar("V")
-class LazyRandEnum(factory.LazyAttribute):
+
+
+class LazyRandEnum(LazyAttribute):
     """
     Define a lazy attribute that takes a random value from a Django enum.
     The Django enum is a list of two-tuples, where the first element is the
     value and the second element is the human-readable name.
-    The attribute evalutates to the value, not the human-readable name.
+    The attribute evaluates to the value, not the human-readable name.
     """
 
     def __init__(
         self,
         enum: list[tuple[K, V]] | tuple[tuple[K, V], ...],
-        repeat=1,
+        repeat: int = 1,
         *args,
         **kwargs,
     ):
         self.enum = enum
         self.repeat = repeat
-        super().__init__(function=self._random_choice_from_enum, *args, **kwargs)
+        super().__init__(*args, **kwargs, function=self._random_choice_from_enum)
 
     def _random_choice_from_enum(self, _):
         if self.repeat == 1:
@@ -42,17 +41,19 @@ class LazyRandEnum(factory.LazyAttribute):
             return [random.choice(self.enum)[0] for _ in range(self.repeat)]
 
 
-class LazyRandInstance(factory.LazyAttribute):
+class LazyRandInstance(LazyAttribute):
     """
     Define a lazy attribute that takes a random instance from a Django model.
     The first argument can be either the model class or a query set.
     The second argument is the number of instances to return.
     """
 
-    def __init__(self, model_qs: ModelBase | QuerySet, repeat=1, *args, **kwargs):
+    def __init__(
+        self, model_qs: Model | QuerySet[Model], repeat: int = 1, *args, **kwargs
+    ):
         self.qs = model_qs if isinstance(model_qs, QuerySet) else model_qs.objects.all()
         self.repeat = repeat
-        super().__init__(function=self._random_instance, *args, **kwargs)
+        super().__init__(*args, **kwargs, function=self._random_instance)
 
     def _random_instance(self, _):
         if self.repeat == 1:
@@ -61,7 +62,7 @@ class LazyRandInstance(factory.LazyAttribute):
             return self.qs.order_by("?")[: self.repeat]
 
 
-class LazyObjectCount(factory.LazyAttribute):
+class LazyObjectCount(LazyAttribute):
     """
     Define a lazy attribute that returns the total number of objects of a model.
     """
@@ -70,13 +71,13 @@ class LazyObjectCount(factory.LazyAttribute):
         self.model = model
         self.offset = kwargs.pop("offset", 0)
 
-        super().__init__(function=self._get_object_count, *args, **kwargs)
+        super().__init__(*args, **kwargs, function=self._get_object_count)
 
     def _get_object_count(self, _):
         return self.model.objects.count() + self.offset
 
 
-class LazyAwareDate(factory.LazyAttribute):
+class LazyAwareDate(LazyAttribute):
     """
     Define a lazy attribute that returns a timezone-aware random date from a Faker provider.
     """
@@ -98,7 +99,8 @@ class LazyAwareDate(factory.LazyAttribute):
             self._convert_to_datetime(self._generate_date(*args, **kwargs))
         )
 
-class LazyAwareDateOffset(factory.SelfAttribute):
+
+class LazyAwareDateOffset(SelfAttribute):
     """
     Define a lazy attribute that returns a timezone-aware random date(time) from an attribute of the object plus an offset.
     The offset is expected to be a string like "+1y" or "-6m".
@@ -114,6 +116,8 @@ class LazyAwareDateOffset(factory.SelfAttribute):
 
     def evaluate(self, instance, step, extra):
         base_date = super().evaluate(instance, step, extra)
+        if not isinstance(base_date, (date, datetime)):
+            raise TypeError(f"Evaluation of {self} must result in a date or datetime")
         return self.generate_aware_datetime(base_date, fake.time_delta(self.offset))
 
     def generate_aware_datetime(
@@ -128,11 +132,10 @@ class LazyAwareDateOffset(factory.SelfAttribute):
         else:
             datetime_with_offset = start_date + time_delta
             if datetime_with_offset.tzinfo is None:
-                datetime_with_offset = make_aware(
-                    datetime_with_offset, timezone=pytz.utc
-                )
+                datetime_with_offset = make_aware(datetime_with_offset, timezone=UTC)
 
         return datetime_with_offset
+
 
 class DurationProvider(BaseProvider):
     def duration(self):
@@ -151,7 +154,7 @@ class TZAwareDateAccessor:
                 faker_date = func(*args, **kwargs)
                 faker_datetime = datetime.combine(faker_date, datetime.min.time())
 
-                return make_aware(faker_datetime, timezone=pytz.utc)
+                return make_aware(faker_datetime, timezone=UTC)
 
             return wrapper
 
@@ -162,7 +165,7 @@ class TZAwareDateAccessor:
                 setattr(self, attr, aware_wrapper(func=getattr(parent_obj, attr)))
 
 
-def _get_random_instance(model_qs: ModelBase | QuerySet, repeat=1):
+def _get_random_instance(model_qs: Model | QuerySet[Model], repeat: int = 1):
     qs = model_qs if isinstance(model_qs, QuerySet) else model_qs.objects.all()
     if repeat == 1:
         return qs.order_by("?").first()
@@ -173,6 +176,5 @@ def _get_random_instance(model_qs: ModelBase | QuerySet, repeat=1):
 fake = Faker()
 fake.add_provider(DurationProvider)
 
-fake.random_instance = _get_random_instance
-
-fake.aware = TZAwareDateAccessor(fake)
+fake.random_instance = _get_random_instance  # pyright: ignore[reportAttributeAccessIssue]
+fake.aware = TZAwareDateAccessor(fake)  # pyright: ignore[reportAttributeAccessIssue]

@@ -1,86 +1,52 @@
-import re
+from pathlib import Path
+
 import sentry_sdk
-from sentry_sdk.integrations.django import DjangoIntegration
 from sentry_sdk.integrations.celery import CeleryIntegration
+from sentry_sdk.integrations.django import DjangoIntegration
 
 from .base import *
 
-# THE MAIN THING HERE
+# ==== Project-wide directories ====
+DOMAIN_NAME = config("DOMAIN_NAME")
+BASE_URL = config("BASE_URL", default=f"https://{DOMAIN_NAME}")
+
+HOME_ROOT = Path("/home/scipost")
+WEBAPP_ROOT = HOME_ROOT / "SciPost"
+
+# === Files, media, static ===
+FILES_ROOT = WEBAPP_ROOT / "local_files"
+LOGS_ROOT = HOME_ROOT / "SciPost_logs"
+
+## Static files (CSS, JavaScript, Images)
+STATIC_ROOT = HOME_ROOT / "SciPost_static" / "static"
+STATIC_URL = f"{BASE_URL}/static/"
+
+## Media files (user-uploaded content)
+MEDIA_ROOT = HOME_ROOT / "SciPost_media" / "media"
+MEDIA_URL = f"{BASE_URL}/media/"
+
+## Secure files (user-uploaded content that is not publicly accessible)
+SECURE_ROOT = FILES_ROOT / "secure"
+MEDIA_ROOT_SECURE = SECURE_ROOT / "media"
+### For use in API mail
+APIMAIL_MEDIA_ROOT_SECURE = SECURE_ROOT / "apimail"
+
+
+# === General Django settings ===
 DEBUG = False
 ALLOWED_HOSTS = [
-    "scipost.org",
-    "www.scipost.org",
+    DOMAIN_NAME,
+    f"www.{DOMAIN_NAME}",
     "localhost",
     "142.93.224.252",
 ]
 
-# Static and media
-STATIC_URL = "https://scipost.org/static/"
-STATIC_ROOT = "/home/scipost/SciPost_static/static/"
-MEDIA_URL = "https://scipost.org/media/"
-MEDIA_ROOT = "/home/scipost/SciPost_media/media/"
-MEDIA_ROOT_SECURE = "/home/scipost/local_files/secure/media/"
-JOURNALS_DIR = "SCIPOST_JOURNALS"
-
-# Secure storage for apimail
-APIMAIL_MEDIA_ROOT_SECURE = "/home/scipost/local_files/secure/apimail/"
-
-# Recaptcha
-RECAPTCHA_PUBLIC_KEY = get_secret("GOOGLE_RECAPTCHA_PUBLIC_KEY")
-RECAPTCHA_PRIVATE_KEY = get_secret("GOOGLE_RECAPTCHA_PRIVATE_KEY")
-
-WEBPACK_LOADER["DEFAULT"]["CACHE"] = True
-WEBPACK_LOADER["DEFAULT"]["BUNDLE_DIR_NAME"] = "/home/scipost/SciPost_static/bundles/"
-
-# Error reporting
+## Error reporting
 ADMINS = []
 MANAGERS = (("J.S.Caux", "J.S.Caux@uva.nl"),)
 
-# Cookies
-SESSION_COOKIE_SECURE = True
-CSRF_COOKIE_SECURE = True
 
-CSRF_TRUSTED_ORIGINS = [
-    "https://scipost.org",
-    "https://*.scipost.org",
-]
-
-# Email
-EMAIL_BACKEND = "mails.backends.filebased.ModelEmailBackend"
-EMAIL_BACKEND_ORIGINAL = "django.core.mail.backends.smtp.EmailBackend"
-EMAIL_HOST = get_secret("EMAIL_HOST")
-EMAIL_HOST_USER = get_secret("EMAIL_HOST_USER")
-EMAIL_HOST_PASSWORD = get_secret("EMAIL_HOST_PASSWORD")
-EMAIL_PORT = 587
-
-DEFAULT_FROM_EMAIL = "admin@scipost.org"
-SERVER_EMAIL = get_secret("SERVER_EMAIL")
-
-# Other
-CROSSREF_LOGIN_ID = get_secret("CROSSREF_LOGIN_ID")
-CROSSREF_LOGIN_PASSWORD = get_secret("CROSSREF_LOGIN_PASSWORD")
-CROSSREF_DEBUG = False
-CROSSREF_DEPOSIT_EMAIL = "edadmin@scipost.org"
-
-DOAJ_API_KEY = get_secret("DOAJ_API_KEY")
-
-# Logging
-LOGGING["handlers"]["scipost_file_arxiv"][
-    "filename"
-] = "/home/scipost/SciPost_logs/arxiv.log"
-LOGGING["handlers"]["scipost_file_chemrxiv"][
-    "filename"
-] = "/home/scipost/SciPost_logs/chemrxiv.log"
-LOGGING["handlers"]["scipost_file_doi"][
-    "filename"
-] = "/home/scipost/SciPost_logs/doi.log"
-LOGGING["handlers"]["api_file"]["filename"] = "/home/scipost/SciPost_logs/api.log"
-LOGGING["handlers"]["oauth_file"]["filename"] = "/home/scipost/SciPost_logs/oauth.log"
-LOGGING["handlers"]["submission_fellowship_updates"][
-    "filename"
-] = "/home/scipost/SciPost_logs/submission_fellowship_updates.log"
-
-# Caches
+# === Infrastructure ===
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.memcached.PyMemcacheCache",
@@ -88,15 +54,61 @@ CACHES = {
     }
 }
 
-# API
-# REST_FRAMEWORK['DEFAULT_RENDERER_CLASSES'] = ('rest_framework.renderers.JSONRenderer',)
-
-# Mailgun credentials
-MAILGUN_API_KEY = get_secret("MAILGUN_API_KEY")
+# ===  Application definition ===
+WSGI_APPLICATION = "SciPost_v1.wsgi_staging_do1.application"
 
 
-# Sentry trace sampling
+# === Security Settings / Policies ===
+SESSION_COOKIE_SECURE = True
+CSRF_COOKIE_SECURE = True
+
+CSRF_TRUSTED_ORIGINS = [
+    f"https://{DOMAIN_NAME}",
+    f"https://*.{DOMAIN_NAME}",
+]
+
+CSP_REPORT_URI = config("CSP_SENTRY")
+CSP_REPORT_ONLY = False
+
+# === Django Extensions ===
+## Email
+EMAIL_BACKEND = "mails.backends.filebased.ModelEmailBackend"
+EMAIL_HOST = config("EMAIL_HOST")
+EMAIL_HOST_USER = config("EMAIL_HOST_USER")
+EMAIL_HOST_PASSWORD = config("EMAIL_HOST_PASSWORD")
+EMAIL_PORT = 587
+
+DEFAULT_FROM_EMAIL = config("DEFAULT_FROM_EMAIL", default=f"admin@{DOMAIN_NAME}")
+SERVER_EMAIL = config("SERVER_EMAIL")
+
+## Webpack handling the static bundles
+WEBPACK_LOADER = {
+    "DEFAULT": {
+        "CACHE": not DEBUG,
+        "BUNDLE_DIR_NAME": STATIC_ROOT / "bundles/",
+        "STATS_FILE": WEBAPP_ROOT / "webpack-stats.json",
+        "POLL_INTERVAL": 0.1,
+        "TIMEOUT": None,
+        "IGNORE": [r".+\.hot-update.js", r".+\.map"],
+    }
+}
+
+
+# === Logging ===
+LOGGING["handlers"]["scipost_file_arxiv"]["filename"] = LOGS_ROOT / "arxiv.log"
+LOGGING["handlers"]["scipost_file_chemrxiv"]["filename"] = LOGS_ROOT / "chemrxiv.log"
+LOGGING["handlers"]["scipost_file_doi"]["filename"] = LOGS_ROOT / "doi.log"
+LOGGING["handlers"]["api_file"]["filename"] = LOGS_ROOT / "api.log"
+LOGGING["handlers"]["oauth_file"]["filename"] = LOGS_ROOT / "oauth.log"
+LOGGING["handlers"]["submission_fellowship_updates"]["filename"] = (
+    LOGS_ROOT / "submission_fellowship_updates.log"
+)
+
+
+# === Sentry ===
 def traces_sampler(sampling_context):
+    import re
+
     def _matches_in(string):
         """Return a function that takes a list of REs and checks whether the given string matches any of them"""
         return lambda patterns: any(re.search(pattern, string) for pattern in patterns)
@@ -145,21 +157,11 @@ def traces_sampler(sampling_context):
 
 # Sentry
 sentry_sdk.init(
-    dsn=get_secret("SENTRY_DSN"),
+    dsn=config("SENTRY_DSN"),
     integrations=[DjangoIntegration(), CeleryIntegration()],
     enable_tracing=True,
     traces_sampler=traces_sampler,
 )
-CSP_REPORT_URI = get_secret("CSP_SENTRY")
-CSP_REPORT_ONLY = False
 
-
-# CORS headers
-CORS_ALLOWED_ORIGINS = [
-    "https://git.scipost.org",
-]
-
-# GitLab API
-GITLAB_ROOT = "SciPost"
-GITLAB_URL = "git.scipost.org"
-GITLAB_KEY = get_secret("GITLAB_KEY")
+# === CUSTOM VARIABLES ===
+JOURNALS_DIR = "SCIPOST_JOURNALS"

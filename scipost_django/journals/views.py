@@ -1569,20 +1569,23 @@ def metadata_xml_deposit(request, doi_label, option="test"):
         )
 
     if publication.in_journal:
-        path += "SCIPOST_JOURNALS/{journal_doi_label}/{paper_nr}/{doi_label}_Crossref".format(
-            journal_doi_label=publication.in_journal.doi_label,
-            paper_nr=publication.get_paper_nr(),
-            doi_label=publication.doi_label.replace(".", "_"),
+        path += (
+            "{journals_dir}/{journal_doi_label}/{paper_nr}/{doi_label}_Crossref".format(
+                journals_dir=settings.JOURNALS_DIR,
+                journal_doi_label=publication.in_journal.doi_label,
+                paper_nr=publication.get_paper_nr(),
+                doi_label=publication.doi_label.replace(".", "_"),
+            )
         )
 
-    os.makedirs(settings.MEDIA_ROOT + path, exist_ok=True)
+    os.makedirs(settings.MEDIA_ROOT / path, exist_ok=True)
     path_wo_timestamp = path + ".xml"
     path += "_{timestamp}.xml".format(timestamp=timestamp)
 
     valid = True
     response_headers = None
     response_text = None
-    if os.path.isfile(settings.MEDIA_ROOT + path):
+    if os.path.isfile(settings.MEDIA_ROOT / path):
         # Deposit already done before.
         valid = False
     else:
@@ -1632,13 +1635,13 @@ def metadata_xml_deposit(request, doi_label, option="test"):
             deposit.response_text = r.text
 
             # Save the filename with timestamp
-            f = open(settings.MEDIA_ROOT + path, "w", encoding="utf-8")
+            f = open(settings.MEDIA_ROOT / path, "w", encoding="utf-8")
             f.write(publication.metadata_xml)
             f.close()
 
             # Update Crossref timestamp-free file to latest deposit
             shutil.copyfile(
-                settings.MEDIA_ROOT + path, settings.MEDIA_ROOT + path_wo_timestamp
+                settings.MEDIA_ROOT / path, settings.MEDIA_ROOT / path_wo_timestamp
             )
             deposit.metadata_xml_file = path
             deposit.save()
@@ -1720,19 +1723,18 @@ def metadata_DOAJ_deposit(request, doi_label: str) -> HttpResponse:
             doi_label=publication.doi_label.replace(".", "_"),
         )
     elif publication.in_journal:
-        path += (
-            "SCIPOST_JOURNALS/{journal_doi_label}/{paper_nr}/{doi_label}_DOAJ".format(
-                journal_doi_label=publication.in_journal.doi_label,
-                paper_nr=publication.get_paper_nr(),
-                doi_label=publication.doi_label.replace(".", "_"),
-            )
+        path += "{journals_dir}/{journal_doi_label}/{paper_nr}/{doi_label}_DOAJ".format(
+            journals_dir=settings.JOURNALS_DIR,
+            journal_doi_label=publication.in_journal.doi_label,
+            paper_nr=publication.get_paper_nr(),
+            doi_label=publication.doi_label.replace(".", "_"),
         )
 
-    os.makedirs(settings.MEDIA_ROOT + path, exist_ok=True)
+    os.makedirs(settings.MEDIA_ROOT / path, exist_ok=True)
     path_wo_timestamp = path + ".json"
     path += "_{timestamp}.json".format(timestamp=timestamp)
 
-    if os.path.isfile(settings.MEDIA_ROOT + path):
+    if os.path.isfile(settings.MEDIA_ROOT / path):
         errormessage = "The metadata file for this metadata timestamp already exists"
         return render(
             request, "scipost/error.html", context={"errormessage": errormessage}
@@ -1764,12 +1766,12 @@ def metadata_DOAJ_deposit(request, doi_label: str) -> HttpResponse:
     deposit.response_text = r.text
 
     # Save a copy to the filename with and without timestamp
-    f = open(settings.MEDIA_ROOT + path, "w")
+    f = open(settings.MEDIA_ROOT / path, "w")
     f.write(json.dumps(publication.metadata_DOAJ))
     f.close()
 
     # Copy file
-    shutil.copyfile(settings.MEDIA_ROOT + path, settings.MEDIA_ROOT + path_wo_timestamp)
+    shutil.copyfile(settings.MEDIA_ROOT / path, settings.MEDIA_ROOT / path_wo_timestamp)
 
     # Save the database entry
     deposit.metadata_DOAJ_file = path

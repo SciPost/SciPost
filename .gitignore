@@ -54,9 +54,11 @@ celerybeat-schedule
 # Sensitive files
 */secrets.json
 /scipost_django/SciPost_v1/settings/local_*.py
+*.env
+!.env.example
 
 # Editor configs
 *.code-workspace
 
-# Django plugins 
+# Django plugins
 maintenance_mode_state.txt

@@ -1,0 +1,52 @@
+default_language_version:
+    python: python3
+
+repos:
+    - repo: https://github.com/pre-commit/pre-commit-hooks
+      rev: v6.0.0
+      hooks:
+          - id: check-added-large-files
+          - id: check-case-conflict
+          - id: check-merge-conflict
+          - id: check-symlinks
+          - id: check-yaml
+          - id: check-json
+          - id: check-toml
+          - id: check-xml
+          - id: detect-private-key
+          - id: end-of-file-fixer
+          - id: trailing-whitespace
+
+    - repo: local
+      hooks:
+          - id: ruff-lint
+            name: Ruff lint (auto-fix)
+            entry: uv run ruff check --fix
+            language: system
+            types: [python]
+
+          - id: ruff-format
+            name: Ruff format
+            entry: uv run ruff format
+            language: system
+            types: [python]
+
+          - id: pyright
+            name: Pyright type checking
+            entry: uv run pyright
+            language: system
+            types: [python]
+
+          - id: django-check
+            name: Django system checks
+            entry: sh -c 'cd scipost_django && uv run python manage.py check'
+            language: system
+            pass_filenames: false
+
+          # - id: djlint
+          #   name: djLint
+          #   entry: uv run djlint
+          #   language: system
+          #   types: [html]
+          #   files: \.(html|jinja|j2)$
+          #   args: [--check]
