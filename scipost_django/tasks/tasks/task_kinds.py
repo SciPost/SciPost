@@ -420,6 +420,11 @@ class RenewSponsorshipTask(TaskKind):
                 ),
             )
             .filter(latest_renewal_action_date__lte=timezone.now())
+            .order_by(
+                "latest_year_of_sponsorship",
+                "-days_since_last_email_sent",
+                "-days_since_last_invoice_sent",
+            )
         )
 
     @staticmethod
