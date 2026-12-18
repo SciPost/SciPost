@@ -1,9 +1,6 @@
 __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
-from common.helpers.test import add_groups_and_permissions
-from django.contrib.auth import get_user_model
-from django.contrib.auth.models import Permission
 from django.test import TestCase
 from django.urls import reverse
 from journals.factories import JournalPublicationFactory
@@ -63,23 +60,3 @@ class SiteSearchTests(TestCase):
         )
         self.assertContains(response, "Enter a valid regular expression.")
         self.assertNotContains(response, 'name="filter"')
-
-    def test_finadmin_search_requires_subsidy_permission(self):
-        url = reverse("scipost:search_subsidies")
-        self.assertEqual(self.client.get(url).status_code, 403)
-
-        add_groups_and_permissions()
-        user = get_user_model().objects.create_user(username="subsidy-search")
-        user.user_permissions.add(
-            Permission.objects.get(
-                content_type__app_label="scipost", codename="can_manage_subsidies"
-            )
-        )
-        self.client.force_login(user)
-
-        response = self.client.get(reverse("scipost:search"))
-        self.assertContains(response, "Subsidies (FinAdmin)")
-        response = self.client.get(url, {"q": "Example University"})
-        self.assertContains(response, reverse("finances:_hx_subsidy_list"))
-        self.assertContains(response, 'value="Example University"')
-        self.assertContains(response, "<form", count=1)

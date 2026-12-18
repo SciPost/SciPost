@@ -29,14 +29,7 @@
         </button>
       </li>
     {% endfor %}
-    {% if perms.scipost.can_manage_subsidies %}
-      <li class="nav-item" role="presentation">
-        <button id="search-tab-subsidies" class="nav-link" data-bs-toggle="pill" data-bs-target="#search-pane-subsidies"
-                type="button" role="tab" aria-controls="search-pane-subsidies" aria-selected="false">
-          Subsidies (FinAdmin)
-        </button>
-      </li>
-    {% endif %}
+
   </ul>
 
   <div class="tab-content">
@@ -46,14 +39,6 @@
         {% include "search/_panel.html" with panel=panel only %}
       </section>
     {% endfor %}
-    {% if perms.scipost.can_manage_subsidies %}
-      <section id="search-pane-subsidies" class="tab-pane" role="tabpanel" aria-labelledby="search-tab-subsidies">
-        <div hx-get="{% url 'scipost:search_subsidies' %}?q={{ request.GET.q|default_if_none:''|urlencode:'' }}"
-             hx-trigger="intersect once">
-          <a href="{% url 'finances:subsidies' %}">Open subsidy search</a>
-        </div>
-      </section>
-    {% endif %}
   </div>
 {% endblock %}
 
