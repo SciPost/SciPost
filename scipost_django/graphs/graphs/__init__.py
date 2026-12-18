@@ -1,10 +1,10 @@
 __copyright__ = "Copyright © Stichting SciPost (SciPost Foundation)"
 __license__ = "AGPL v3"
 
-from .plotter import *
-from .plotkind import *
-
 from pathlib import Path
+
+from .plotkind import *
+from .plotter import *
 
 ALL_PLOTTERS = {
     cls.get_name(): cls
@@ -31,10 +31,9 @@ AVAILABLE_MPL_THEMES = {
 
 
 import geopandas as gpd
-from django.conf import settings
 
 BASE_WORLD = gpd.read_file(
-    settings.STATIC_ROOT / "graphs" / "ne_110m_admin_0_countries.zip"
+    GRAPHS_APP_DIR / "static" / "graphs" / "ne_110m_admin_0_countries.zip"
 )
 
 columns_to_keep = ["NAME", "CONTINENT", "TYPE", "LEVEL", "ISO_A2_EH", "geometry"]
