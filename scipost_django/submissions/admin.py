@@ -52,7 +52,12 @@ class PreprintServerAdmin(admin.ModelAdmin):
 class iThenticateReportAdmin(admin.ModelAdmin):
     list_display = ("sub_id", "to_submission", "status")
     list_filter = ("status",)
-    search_fields = ("sub_id",)
+    search_fields = (
+        "sub_id",
+        "to_submission__title",
+        "to_submission__preprint__identifier_w_vn_nr",
+    )
+    autocomplete_fields = ("to_submission",)
 
 
 class InternalPlagiarismAssessmentInline(admin.TabularInline):
