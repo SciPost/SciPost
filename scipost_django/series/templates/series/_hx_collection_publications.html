@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div class="row">
   <div class="col-md-8">
     {% include 'scipost/messages.html' %}
@@ -40,7 +38,7 @@
 	       hx-target="#publication_search_results"
     >
       {% csrf_token %}
-      <div id="publication_search_form">{% crispy publication_search_form %}</div>
+      <div id="publication_search_form">{% include "common/crispy_fields.html" with crispy_form=publication_search_form %}</div>
     </form>
     <div id="publication_search_results" class="border border-light m-2 p-1"></div>
   </div>

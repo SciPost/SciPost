@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div id="post-form-container" class="text-body bg-white m-2 p-2 flex-grow-1">
   <h3 class="highlight">
     {{ text }}
@@ -18,6 +16,6 @@
           hx-target="#post-{{ parent_id }}-replies"
           hx-swap="beforeend"
         {% endif %}>
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
 </div>

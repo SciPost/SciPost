@@ -1,4 +1,3 @@
-{% load crispy_forms_tags %}
 {% load automarkup %}
 
 <div id="nomination-{{ voting_round.id }}-decision">
@@ -9,7 +8,7 @@
     {% else %}
       <form hx-post="{% url 'colleges:_hx_nomination_decision_form' round_id=voting_round.id %}"
             hx-target="#nomination-{{ voting_round.id }}-decision">
-        {% crispy decision_form %}
+        {% include "common/crispy_fields.html" with crispy_form=decision_form %}
       </form>
     {% endif %}
 

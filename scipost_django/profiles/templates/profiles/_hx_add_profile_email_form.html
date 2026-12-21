@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <form hx-post="{% url "profiles:_hx_add_profile_email" profile.id %}">
-  {% crispy form %}
+  {% include "common/crispy_fields.html" with crispy_form=form %}
 </form>

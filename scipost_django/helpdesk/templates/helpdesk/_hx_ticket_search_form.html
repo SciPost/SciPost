@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <form id="ticket-search-form"
       {% if queue %}
         hx-post="{% url 'helpdesk:_hx_ticket_search_table' queue_slug=queue.slug %}"
@@ -10,6 +8,6 @@
       hx-sync="#ticket-search-form:replace"
       hx-target="#ticket-search-results"
       hx-indicator="#ticket-search-indicator">
- 
-  {% crispy form %}
+
+  {% include "common/crispy_fields.html" with crispy_form=form %}
 </form>

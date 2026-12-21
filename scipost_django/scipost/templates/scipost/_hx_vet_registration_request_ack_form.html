@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <form id="vet-registration-request-ack-form-{{ contributor.id }}" 
       novalidate="novalidate" 
       hx-post="{% url 'scipost:_hx_vet_registration_request_ack_form' contributor_id=contributor.id %}" 
@@ -8,7 +6,7 @@
   <div class="row mb-0 align-items-center">
 
     {% if form %}
-      {% crispy form %}
+      {% include "common/crispy_fields.html" with crispy_form=form %}
 
       {% if form.is_valid %}
         <input type="submit"

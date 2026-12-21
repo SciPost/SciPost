@@ -15,7 +15,6 @@
   </div>
 {% endblock %}
 
-{% load crispy_forms_tags %}
 
 {% block content %}
 
@@ -27,7 +26,7 @@
       <br />
       <form action="{% url 'journals:draft_publication_update' publication.doi_label %}"
             method="post">
-        {% crispy form %}
+        {% include "common/crispy_fields.html" with crispy_form=form %}
         {{ form.errors }}
       </form>
     </div>

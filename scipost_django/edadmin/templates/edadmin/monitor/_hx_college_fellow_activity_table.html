@@ -1,4 +1,3 @@
-{% load crispy_forms_tags %}
 {% load common_extras %}
 {% load edadmin_extras %}
 
@@ -10,7 +9,7 @@
       hx-trigger="change"
       hx-indicator="#college-{{ college.slug }}-fellow-activity-table-indicator"
   >
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
   <div id="college-{{ college.slug }}-fellow-activity-table-indicator" class="htmx-indicator">
     <button class="btn btn-sm btn-warning" type="button" disabled>

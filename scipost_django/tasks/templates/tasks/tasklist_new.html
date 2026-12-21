@@ -1,6 +1,5 @@
 {% extends "scipost/base.html" %}
 
-{% load crispy_forms_tags %}
 
 {% block pagetitle %}: Tasklist{% endblock %}
 
@@ -23,7 +22,7 @@
           hx-params="not csrfmiddlewaretoken"
           hx-indicator="#tasks-table-load-indicator"
           hx-trigger="keyup delay:500ms, change delay:500ms">
-      {% crispy form %}
+      {% include "common/crispy_fields.html" with crispy_form=form %}
     </form>
   </section>
 

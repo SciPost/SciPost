@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div class="border border-danger p-2">
   {% if form.instance.id %}
     <h3>
@@ -14,7 +12,7 @@
     <form hx-post="{% url 'finances:_hx_subsidypayment_form' subsidy_id=subsidy.id subsidypayment_id=form.instance.id %}"
 	  hx-target="#subsidy-{{ subsidy.id }}-payment-form"
     >
-      {% crispy form %}
+      {% include "common/crispy_fields.html" with crispy_form=form %}
     </form>
   {% else %}
     <h3>
@@ -29,7 +27,7 @@
     <form hx-post="{% url 'finances:_hx_subsidypayment_form' subsidy_id=subsidy.id %}"
 		   hx-target="#subsidy-{{ subsidy.id }}-payment-form"
     >
-      {% crispy form %}
+      {% include "common/crispy_fields.html" with crispy_form=form %}
     </form>
   {% endif %}
 </div>

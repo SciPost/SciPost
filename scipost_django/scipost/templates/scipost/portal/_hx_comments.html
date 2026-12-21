@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <h2 class="highlight my-4">Comments on objects{% if session_acad_field %} in {{ session_acad_field }}: {% if session_specialty %}{{ session_specialty }}{% else %}(all specialties){% endif %}{% else %} (all fields){% endif %}</h2>
 
 <div class="d-flex justify-content-between">
@@ -18,7 +16,7 @@
 	hx-target="#comments-search-results"
 	hx-indicator="#indicator-comments-search"
     >
-      <div id="comments-search-form">{% crispy comments_search_form %}</div>
+      <div id="comments-search-form">{% include "common/crispy_fields.html" with crispy_form=comments_search_form %}</div>
     </form>
   </div>
   <div id="indicator-comments-search" class="htmx-indicator p-2">

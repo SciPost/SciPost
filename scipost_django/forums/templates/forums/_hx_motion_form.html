@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div id="new-motion-form" class="text-body bg-white m-2 p-2">
   <h3 class="highlight">
     Add a new Motion
@@ -17,6 +15,6 @@
 		 hx-target="#thread-motions"
 		 hx-swap="beforebegin"
   >
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
 </div>

@@ -1,6 +1,5 @@
 {% extends 'webinars/base.html' %}
 
-{% load crispy_forms_tags %}
 {% load automarkup %}
 {% load user_groups %}
 
@@ -46,7 +45,7 @@
 	  <strong>Registration form</strong>
 	</summary>
 	<form action="{% url 'webinars:webinar_register' slug=webinar.slug %}" method="post">
-	  {% crispy registration_form %}
+	  {% include "common/crispy_fields.html" with crispy_form=registration_form %}
 	</form>
       </details>
 

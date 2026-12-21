@@ -1,6 +1,5 @@
 {% extends "oauth2_provider/base.html" %}
 
-{% load crispy_forms_tags %}
 
 {% load i18n %}
 
@@ -22,7 +21,7 @@
     {% block app-form-action-url %}{% url 'oauth2_provider:update' application.pk %}{% endblock app-form-action-url %}
      ">
     {% csrf_token %}
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
 
 
     <div class="d-flex gap-2">

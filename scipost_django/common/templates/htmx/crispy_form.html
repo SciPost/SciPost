@@ -1,7 +1,8 @@
 {% load crispy_forms_tags %}
 
-{% crispy form %}
-
 {% if management_form %}
+  {% include "common/crispy_fields.html" with crispy_form=form %}
   <div id="{{ formset_prefix }}-formset-management-form" hx-swap-oob="true">{{ management_form }}</div>
+{% else %}
+  {% crispy form %}
 {% endif %}

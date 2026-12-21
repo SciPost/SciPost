@@ -1,6 +1,5 @@
 {% extends 'blog/base.html' %}
 
-{% load crispy_forms_tags %}
 
 {% block breadcrumb %}
   <div class="breadcrumb-container">
@@ -32,7 +31,7 @@
 	  hx-target="#blogpost-search-results"
 	  hx-indicator="#indicator-blogpost-search"
 	>
-	<div id="blogpost-search-form">{% crispy form %}</div>
+	<div id="blogpost-search-form">{% include "common/crispy_fields.html" with crispy_form=form %}</div>
       </form>
     </div>
     <div class="col-lg-2">

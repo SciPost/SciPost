@@ -1,4 +1,3 @@
-{% load crispy_forms_tags %}
 {% load user_groups %}
 {% is_ed_admin request.user as is_ed_admin %}
 
@@ -30,7 +29,7 @@
           <form hx-post="{% url 'colleges:_hx_fellowship_dynsel_list' %}"
                 hx-trigger="keyup delay:200ms, change"
                 hx-target="#nomination-{{ round.nomination.id }}_round-{{ round.id }}_add_voter_results">
-            <div id="nomination-{{ round.nomination.id }}_round-{{ round.id }}_add_voter_form">{% crispy voter_add_form %}</div>
+            <div id="nomination-{{ round.nomination.id }}_round-{{ round.id }}_add_voter_form">{% include "common/crispy_fields.html" with crispy_form=voter_add_form %}</div>
           </form>
           <div id="nomination-{{ round.nomination.id }}_round-{{ round.id }}_add_voter_results"></div>
         </div>

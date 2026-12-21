@@ -13,7 +13,6 @@
   </div>
 {% endblock %}
 
-{% load crispy_forms_tags %}
 
 {% block content %}
 
@@ -22,7 +21,7 @@
       <h1 class="highlight">Draft accompanying Publication to <a href="{{ anchor.get_absolute_url }}">{{ anchor.doi_label }}</a></h1>
       <br>
       <form action="{% url 'journals:draft_accompanying_publication' anchor.doi_label %}" method="post">
-        {% crispy form %}
+        {% include "common/crispy_fields.html" with crispy_form=form %}
       </form>
     </div>
   </div>

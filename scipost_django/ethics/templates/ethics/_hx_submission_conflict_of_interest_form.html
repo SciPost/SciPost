@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div class="border border-danger p-2">
   <h3>
     Declare a conflict of interest
@@ -15,6 +13,6 @@
 	hx-target="#search-results"
 	hx-confirm="Declare this conflict of interest?"
   >
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
 </div>

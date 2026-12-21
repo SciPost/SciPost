@@ -1,7 +1,6 @@
 {% extends 'profiles/base.html' %}
 
 {% load scipost_extras %}
-{% load crispy_forms_tags %}
 
 {% block breadcrumb_items %}
   {{ block.super }}
@@ -40,7 +39,7 @@
 
       <form class="mt-4" id="profile_edit_form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {% crispy form %}
+        {% include "common/crispy_fields.html" with crispy_form=form %}
       </form>
     </div>
   </div>

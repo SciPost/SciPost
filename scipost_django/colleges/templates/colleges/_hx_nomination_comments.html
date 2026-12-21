@@ -1,4 +1,3 @@
-{% load crispy_forms_tags %}
 {% load automarkup %}
 
 {% for comment in nomination.comments.all %}
@@ -13,6 +12,6 @@
 <div class="m-2 mt-4">
   <form hx-post="{% url 'colleges:_hx_nomination_comments' nomination_id=nomination.id %}"
         hx-target="#nomination-{{ nomination.id }}-comments">
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
 </div>

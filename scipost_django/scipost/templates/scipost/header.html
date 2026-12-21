@@ -1,5 +1,4 @@
 {% load static %}
-{% load crispy_forms_tags %}
 
 <header>
 
@@ -20,7 +19,7 @@
               hx-get="{% url 'ontology:set_session_acad_field' %}"
               hx-trigger="{% if load_header_forms %}load, {% endif %}change"
               hx-swap="outerHTML">
-                {% crispy session_acad_field_form %}
+                {% include "common/crispy_fields.html" with crispy_form=session_acad_field_form %}
               </form>
             <div hx-get="{% url 'ontology:_hx_session_specialty_form' %}"
                 hx-trigger="{% if load_header_forms %}load, {% endif %}hide.bs.tab from:#home-tab, session-acad-field-set from:body"></div>

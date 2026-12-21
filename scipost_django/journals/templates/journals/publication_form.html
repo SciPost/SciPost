@@ -12,7 +12,7 @@
   {% if request.GET.issue or form.instance.id or form.to_journal %}
     <form method="post" enctype="multipart/form-data">
       {% csrf_token %}
-      {% crispy form %}
+      {% include "common/crispy_fields.html" with crispy_form=form %}
       {% if gen_ai_disclosure_form %}
         {% crispy gen_ai_disclosure_form %}
       {% endif %}

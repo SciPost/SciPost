@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 {% if not form.initial.expertise_level %}
   <div class="border border-danger px-2">
     <span class="text-danger">Please specify!</span>
@@ -9,7 +7,7 @@
     hx-target="#submission-{{ submission.id }}-qualification-form"
     hx-trigger="change"
 >
-  {% crispy form %}
+  {% include "common/crispy_fields.html" with crispy_form=form %}
 </form>
 {% if not form.initial.expertise_level %}
   </div>

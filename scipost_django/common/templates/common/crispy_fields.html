@@ -1,0 +1,4 @@
+{% load common_extras crispy_forms_tags %}
+{% with crispy_fields_helper=crispy_form|form_helper_without_tag %}
+  {% crispy crispy_form crispy_fields_helper %}
+{% endwith %}

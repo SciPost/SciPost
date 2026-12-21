@@ -1,10 +1,8 @@
-{% load crispy_forms_tags %}
-
 <h3>
   Nomination to Fellowship:&emsp;<span class="bg-success bg-opacity-25 p-2"><em>{{ profile }}</em></span>
 </h3>
 <form hx-post="{% url 'colleges:_hx_nomination_form' profile_id=profile.pk %}"
       hx-target="#new-nomination-container"
       hx-indicator="#nomination_form_response-indicator">
-  {% crispy nomination_form %}
+  {% include "common/crispy_fields.html" with crispy_form=nomination_form %}
 </form>

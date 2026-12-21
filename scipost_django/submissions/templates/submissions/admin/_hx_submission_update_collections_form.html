@@ -1,5 +1,3 @@
-{% load crispy_forms_tags %}
-
 <div class="m-2 p-2 border border-warning">
   <p>
     <strong>Update the target Collections</strong>
@@ -11,6 +9,6 @@
   <p>Currently: {{ form.instance.collections.all|join:", " }}</p>
   <form hx-post="{% url 'submissions:_hx_submission_update_collections_form' form.instance.preprint.identifier_w_vn_nr %}"
         hx-target="#submission-{{ submission.id }}-update-collections">
-    {% crispy form %}
+    {% include "common/crispy_fields.html" with crispy_form=form %}
   </form>
 </div>

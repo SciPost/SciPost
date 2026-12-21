@@ -16,7 +16,6 @@
 	{% include 'bi/trash-fill.html' %}
       </button>
     {% else %}
-      {% load crispy_forms_tags %}
       <div class="row mb-0">
 	<div class="d-flex gap-2 flex-row align-items-center">
 	  <form
@@ -27,7 +26,7 @@
 	      hx-swap="innerHTML"
 	      hx-indicator="#submission-{{ submission.id }}-profile-{{ order }}-dynsel-results-indicator"
 	  >
-	    <div id="profile_{{ order }}_dynsel_form">{% crispy profile_dynsel_form %}</div>
+	    <div id="profile_{{ order }}_dynsel_form">{% include "common/crispy_fields.html" with crispy_form=profile_dynsel_form %}</div>
 	  </form>
     <a href="{% url "profiles:profile_create" %}{% querystring first_name=author_first_name_guess last_name=author_last_name_guess specialties=submission_specialties_serialized acad_field=submission.acad_field.id%}" class="btn btn-sm btn-secondary">
       {% include 'bi/pencil-square.html' %}

@@ -1,5 +1,4 @@
 {% extends 'finances/base.html' %}
-{% load crispy_forms_tags %}
 
 {% block meta_description %}
   {{ block.super }} Subsidies List
@@ -71,7 +70,7 @@
                 hx-trigger="load, keyup delay:500ms, change, click from:#refresh-button"
                 hx-target="#subsidy-table-tbody"
                 hx-indicator="#indicator-subsidy-list">
-            {% crispy form %}
+            {% include "common/crispy_fields.html" with crispy_form=form %}
           </form>
         </div>
 

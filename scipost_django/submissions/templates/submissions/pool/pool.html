@@ -2,7 +2,6 @@
 
 {% load static %}
 
-{% load crispy_forms_tags %}
 
 {% block body_class %}{{ block.super }} pool{% endblock %}
 
@@ -136,7 +135,7 @@
 	  hx-target="#search-results"
 	  hx-indicator="#indicator-search"
       >
-	<div id="search-form">{% crispy form %}</div>
+	<div id="search-form">{% include "common/crispy_fields.html" with crispy_form=form %}</div>
       </form>
     </div>
   </div>

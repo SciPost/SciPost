@@ -3,6 +3,9 @@ __license__ = "AGPL v3"
 
 
 import re
+from copy import copy
+
+from crispy_forms.helper import FormHelper
 
 from django import template
 from django.urls import reverse
@@ -15,6 +18,15 @@ register = template.Library()
 
 register.filter("split_strip", split_strip)
 register.filter("days_duration_human", days_duration_human)
+
+
+@register.filter
+def form_helper_without_tag(form):
+    helper = getattr(form, "helper", None)
+    helper = copy(helper) if helper is not None else FormHelper()
+    helper.form_tag = False
+    return helper
+
 
 @register.simple_tag(takes_context=True)
 def action_url(context, **extra_kwargs):

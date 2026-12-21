@@ -5,7 +5,7 @@
       hx-trigger="change from:form target:select[name='recommendation'], submit"
       novalidate="novalidate"
       hx-sync="this:replace">
-  {% crispy form %}
+  {% include "common/crispy_fields.html" with crispy_form=form %}
   {% crispy gen_ai_disclosure_form %}
   <div class="bg-info bg-opacity-25 p-2 mb-4">
     <span class="text-primary me-2">{% include 'bi/exclamation-circle-fill.html' %}</span>
