@@ -13,7 +13,6 @@ from time import sleep
 from django.core.management.base import BaseCommand, CommandParser
 from django.conf import settings
 
-from SciPost_v1.settings.base import SCIPOST_USER_AGENT
 from common.utils import get_current_domain
 
 from gitlab import Gitlab
@@ -492,7 +491,7 @@ class Command(BaseCommand):
         )
 
     def _copy_arxiv_source_files(self, repo: ProofsRepository):
-        headers = {"User-Agent": SCIPOST_USER_AGENT}
+        headers = {"User-Agent": settings.SCIPOST_USER_AGENT}
         if captcha_auth := settings.PREPRINT_SERVER_CAPTCHA_AUTH:
             headers |= {"Cookie": f"captchaAuth={captcha_auth}"}
 

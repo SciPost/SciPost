@@ -5,8 +5,8 @@ from typing import TYPE_CHECKING, Any, override
 import requests
 from django.utils.datastructures import MultiValueDict
 from django.utils.http import urlencode
+from django.conf import settings
 from nameparser import HumanName
-from SciPost_v1.settings.base import SCIPOST_USER_AGENT
 
 from .server import BasePreprintServer, BaseQuery, PreprintServer
 from .utils import KeywordQueryFragment, Person, format_person_name
@@ -129,7 +129,7 @@ class DataciteServer(BasePreprintServer):
         cls._limit_rate()
         response = requests.get(
             f"{cls.api_url}/{query.url}",
-            headers={"User-Agent": SCIPOST_USER_AGENT},
+            headers={"User-Agent": settings.SCIPOST_USER_AGENT},
         )
         response.raise_for_status()
         return response.json()
