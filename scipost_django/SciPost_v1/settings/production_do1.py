@@ -14,7 +14,7 @@ HOME_ROOT = Path("/home/scipost")
 WEBAPP_ROOT = HOME_ROOT / "SciPost"
 
 # === Files, media, static ===
-FILES_ROOT = WEBAPP_ROOT / "local_files"
+FILES_ROOT = HOME_ROOT / "local_files"
 LOGS_ROOT = HOME_ROOT / "SciPost_logs"
 
 ## Static files (CSS, JavaScript, Images)
